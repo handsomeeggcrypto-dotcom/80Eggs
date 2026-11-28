@@ -12,7 +12,8 @@
 # On start the ring spins a rainbow once (so we know it works), then goes dark.
 # Put the crystal in: the ring powers up and plays rainbow shows, a new one
 # every SHOW_TIME seconds, and it taps Shift once so a sleeping Mac wakes up.
-# Take the crystal out: the ring fades back to dark.
+# Take the crystal out: the ring fades back to dark, and if the lock is on
+# (lock.txt on the Pico says "on"), the Mac locks 3 seconds later.
 
 import time, math, random, board, digitalio, neopixel_write, usb_hid
 
@@ -36,8 +37,34 @@ def wake_mac():
     except Exception as e:
         print("wake failed:", e)
 
+
+def lock_mac():
+    if kbd is None:
+        return
+    try:
+        kbd.send_report(bytes([0x09, 0, 0x14, 0, 0, 0, 0, 0]))  # Ctrl + Cmd + Q = Lock Screen
+        time.sleep(0.05)
+        kbd.send_report(bytes(8))
+        print("locked the Mac")
+    except Exception as e:
+        print("lock failed:", e)
+
+
+# The lock switch is a file on the Pico's drive, lock.txt: "on" or "off".
+# The "Crystal Lock" app on the Mac's Desktop flips it. Changing the file
+# restarts this program, so it only needs reading once here.
+def lock_switch():
+    try:
+        with open("/lock.txt") as f:
+            return f.read().strip().lower() == "on"
+    except OSError:
+        return False      # no file = lock off
+
+LOCK = lock_switch()
+
 HOLD = 0.3         # crystal must sit this long (seconds) before it counts
 LET_GO = 1.5       # and be gone this long before it counts as taken out
+LOCK_AFTER = 3.0   # and gone this long before the Mac locks (if the lock is on)
 SHOW_TIME = 20     # seconds per light show while the crystal is in
 
 N = 16             # LEDs on the ring
@@ -148,6 +175,7 @@ for step in range(0, 256 * 2, 4):
     time.sleep(0.01)
 show([(0, 0, 0)] * N)
 print("crystal key: ring works, waiting for the crystal")
+print("crystal lock:", "ON" if LOCK else "OFF")
 
 # 2. Wait in the dark, play shows while the crystal is in.
 # The sensor is only just in range inside the camera, so it can flicker
@@ -155,7 +183,8 @@ print("crystal key: ring works, waiting for the crystal")
 # for LET_GO seconds, so a flicker doesn't count as taking it out.
 level = 0.0          # 0 = dark, 1 = full brightness
 seated = False
-seen_at = None       # when the sensor started seeing it this time
+lock_pending = False # crystal just came out and the lock is on: lock soon
+seen_at = None      # when the sensor started seeing it this time
 gone_at = None       # when the sensor last stopped seeing it
 show_no = -1         # which show is playing (moves on each time)
 show_start = time.monotonic()
@@ -165,6 +194,7 @@ while True:
     led.value = here
     if here:
         gone_at = None
+        lock_pending = False
         if seen_at is None:
             seen_at = now
         if not seated and now - seen_at >= HOLD:
@@ -182,7 +212,11 @@ while True:
             gone_at = now
         if seated and now - gone_at >= LET_GO:
             seated = False
+            lock_pending = LOCK
             print("crystal OUT")
+        if lock_pending and now - gone_at >= LOCK_AFTER:
+            lock_pending = False
+            lock_mac()
 
     if seated and now - show_start >= SHOW_TIME:
         show_no = (show_no + 1) % len(SHOWS)

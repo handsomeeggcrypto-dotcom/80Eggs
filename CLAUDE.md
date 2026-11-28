@@ -26,7 +26,7 @@ Each project folder has its own `CLAUDE.md`. Read it before working there.
 | `yolk/` | **YOLK**, the egg AI's home on the Mac (server, Station tablet, Daily, Claude) | this Mac only |
 | `shell/` | **SHELL**, the iPod Classic YOLK lives on (Rockbox + Lua) | this Mac only |
 | `nestegg/` | **Nest Egg**, practice crypto bots with fake money: Solana memecoins (with rug checks) and SOL. Runs all the time as a LaunchAgent. No wallet, can't trade | this Mac only |
-| `crystalkey/` | **Crystal Key**: a quartz crystal in a metal holder lights an LED ring and wakes the Mac. Raspberry Pi Pico clone running CircuitPython 10.3.2; `code.py` is copied onto the Pico's `CIRCUITPY` drive. Wiring is at the top of `code.py` | this Mac only |
+| `crystalkey/` | **Crystal Key**: a quartz crystal in a metal holder lights an LED ring and wakes the Mac. Raspberry Pi Pico clone running CircuitPython 10.3.2; `code.py` is copied onto the Pico's `CIRCUITPY` drive. Wiring is at the top of `code.py`. Lift the crystal out and, if `lock.txt` on the Pico says `on`, the Mac locks 3 s later; `~/Desktop/Crystal Lock.app` (from `Crystal Lock.applescript`) flips it | this Mac only |
 | `homebase/` | **Home Base**, a dashboard of every project | this Mac only |
 | `moe_fights.html` | Moe Fights. **The master copy is `~/Desktop/MoeFights_beta.html`**, so edit that one and copy it here | live |
 | `director_moe.html` | Moe Fights scene studio | hidden |
