@@ -1,4 +1,4 @@
-# Crystal Key: test version.
+# Crystal Key.
 # Copy this file onto the Pico's CIRCUITPY drive as code.py.
 #
 # Wiring:
@@ -11,9 +11,32 @@
 #
 # On start the ring spins a rainbow once (so we know it works).
 # Then it breathes dim purple while it waits, and glows up
-# when the IR sensor sees something (the crystal).
+# when the IR sensor sees something (the crystal), and taps Shift
+# once so a sleeping Mac wakes up.
 
-import time, math, board, digitalio, neopixel_write
+import time, math, board, digitalio, neopixel_write, usb_hid
+
+# The Pico also acts as a tiny USB keyboard. Putting the crystal in
+# taps Shift (which does nothing on its own), and that wakes the Mac.
+kbd = None
+for d in usb_hid.devices:
+    if d.usage_page == 0x01 and d.usage == 0x06:
+        kbd = d
+
+
+def wake_mac():
+    if kbd is None:
+        print("no keyboard device, can't wake the Mac")
+        return
+    try:
+        kbd.send_report(bytes([0x02, 0, 0, 0, 0, 0, 0, 0]))   # Shift down
+        time.sleep(0.05)
+        kbd.send_report(bytes(8))                            # all keys up
+        print("tapped Shift to wake the Mac")
+    except Exception as e:
+        print("wake failed:", e)
+
+HOLD = 0.3         # crystal must sit this long (seconds) before it counts
 
 N = 16             # LEDs on the ring
 MAX = 0.30         # top brightness (keeps USB power use low)
@@ -58,6 +81,8 @@ print("crystal key: ring works, waiting for the crystal")
 # 2. Wait / glow
 glow = 0.0           # 0 = idle, 1 = full crystal glow
 was = None
+since = time.monotonic()
+woke = False
 t0 = time.monotonic()
 while True:
     here = crystal_here()
@@ -65,6 +90,11 @@ while True:
     if here != was:
         print("crystal IN" if here else "crystal OUT")
         was = here
+        since = time.monotonic()
+        woke = False
+    if here and not woke and time.monotonic() - since >= HOLD:
+        wake_mac()
+        woke = True
     glow += (0.04 if here else -0.03)
     glow = max(0.0, min(1.0, glow))
 
