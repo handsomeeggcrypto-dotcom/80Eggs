@@ -129,7 +129,7 @@ def aurora(t):
     return out
 
 
-SHOWS = [rainbow_spin, comet, rainbow_breathe, twinkle, aurora]
+SHOWS = [rainbow_spin, rainbow_breathe, twinkle, aurora]   # comet is still above, but the user didn't like it
 
 
 def power_up():
