@@ -9,12 +9,12 @@
 #   IR sensor GND -> Pico pin 33 (GND)
 #   IR sensor D0  -> Pico pin 4  (GP2)
 #
-# On start the ring spins a rainbow once (so we know it works).
-# Then it breathes dim purple while it waits, and glows up
-# when the IR sensor sees something (the crystal), and taps Shift
-# once so a sleeping Mac wakes up.
+# On start the ring spins a rainbow once (so we know it works), then goes dark.
+# Put the crystal in: the ring powers up and plays rainbow shows, a new one
+# every SHOW_TIME seconds, and it taps Shift once so a sleeping Mac wakes up.
+# Take the crystal out: the ring fades back to dark.
 
-import time, math, board, digitalio, neopixel_write, usb_hid
+import time, math, random, board, digitalio, neopixel_write, usb_hid
 
 # The Pico also acts as a tiny USB keyboard. Putting the crystal in
 # taps Shift (which does nothing on its own), and that wakes the Mac.
@@ -38,6 +38,7 @@ def wake_mac():
 
 HOLD = 0.3         # crystal must sit this long (seconds) before it counts
 LET_GO = 1.5       # and be gone this long before it counts as taken out
+SHOW_TIME = 20     # seconds per light show while the crystal is in
 
 N = 16             # LEDs on the ring
 MAX = 0.30         # top brightness (keeps USB power use low)
@@ -51,15 +52,17 @@ led = digitalio.DigitalInOut(board.LED)
 led.direction = digitalio.Direction.OUTPUT
 
 
-def show(colors):
+def show(colors, level=1.0):
     buf = bytearray()
+    m = MAX * level
     for r, g, b in colors:
-        buf += bytes((int(g * MAX), int(r * MAX), int(b * MAX)))  # ring wants G,R,B
+        buf += bytes((int(g * m), int(r * m), int(b * m)))  # ring wants G,R,B
     neopixel_write.neopixel_write(pix, buf)
 
 
 def wheel(p):
-    p %= 256
+    """Rainbow colour for p = 0..255 (red -> green -> blue -> red)."""
+    p = int(p) % 256
     if p < 85:
         return (255 - p * 3, p * 3, 0)
     if p < 170:
@@ -69,25 +72,93 @@ def wheel(p):
     return (p * 3, 0, 255 - p * 3)
 
 
+def dim(c, f):
+    return (int(c[0] * f), int(c[1] * f), int(c[2] * f))
+
+
 def crystal_here():
     return not ir.value    # the module's output goes LOW when it sees something
 
 
-# 1. Hello rainbow
+# ---- The light shows. Each one gets the time t (seconds) and returns 16 colours.
+
+def rainbow_spin(t):
+    return [wheel(i * 256 / N + t * 60) for i in range(N)]
+
+
+def rainbow_breathe(t):
+    c = wheel(t * 15)                                       # whole ring, one slow-changing colour
+    b = 0.35 + 0.65 * (0.5 - 0.5 * math.cos(t * 2 * math.pi / 4))
+    return [dim(c, b)] * N
+
+
+def comet(t):
+    head = (t * 10) % N                                     # a rainbow comet with a fading tail
+    out = []
+    for i in range(N):
+        back = (head - i) % N
+        f = max(0.0, 1 - back / 7)
+        out.append(dim(wheel(t * 40 + back * 12), f * f))
+    return out
+
+
+sparks = [0.0] * N
+spark_col = [(0, 0, 0)] * N
+
+
+def twinkle(t):
+    if random.random() < 0.25:                              # rainbow sparkles popping on and off
+        i = random.randrange(N)
+        sparks[i] = 1.0
+        spark_col[i] = wheel(random.randrange(256))
+    out = []
+    for i in range(N):
+        sparks[i] *= 0.93
+        out.append(dim(spark_col[i], sparks[i]))
+    return out
+
+
+def aurora(t):
+    out = []                                                # two waves of colour flowing round
+    for i in range(N):
+        a = 0.5 + 0.5 * math.sin(t * 1.3 + i * 0.6)
+        b = 0.5 + 0.5 * math.sin(-t * 0.9 + i * 0.4 + 2)
+        c1 = wheel(t * 8)
+        c2 = wheel(t * 8 + 110)
+        out.append(tuple(min(255, int(c1[k] * a + c2[k] * b)) for k in range(3)))
+    return out
+
+
+SHOWS = [rainbow_spin, comet, rainbow_breathe, twinkle, aurora]
+
+
+def power_up():
+    """A white flash that spins up around the ring, like the crystal switching on."""
+    for k in range(N):
+        show([(255, 255, 255) if i <= k else (0, 0, 0) for i in range(N)])
+        time.sleep(0.02)
+    for s in range(10, -1, -1):
+        show([(255, 255, 255)] * N, s / 10)
+        time.sleep(0.02)
+
+
+# 1. Hello rainbow, then dark
 for step in range(0, 256 * 2, 4):
     show([wheel(i * 256 // N + step) for i in range(N)])
     time.sleep(0.01)
+show([(0, 0, 0)] * N)
 print("crystal key: ring works, waiting for the crystal")
 
-# 2. Wait / glow
+# 2. Wait in the dark, play shows while the crystal is in.
 # The sensor is only just in range inside the camera, so it can flicker
 # for a moment. "seated" only turns off after the crystal has been gone
 # for LET_GO seconds, so a flicker doesn't count as taking it out.
-glow = 0.0           # 0 = idle, 1 = full crystal glow
+level = 0.0          # 0 = dark, 1 = full brightness
 seated = False
 seen_at = None       # when the sensor started seeing it this time
 gone_at = None       # when the sensor last stopped seeing it
-t0 = time.monotonic()
+show_no = -1         # which show is playing (moves on each time)
+show_start = time.monotonic()
 while True:
     now = time.monotonic()
     here = crystal_here()
@@ -99,7 +170,12 @@ while True:
         if not seated and now - seen_at >= HOLD:
             seated = True
             print("crystal IN")
+            power_up()
             wake_mac()
+            level = 0.0
+            show_no = (show_no + 1) % len(SHOWS)
+            show_start = time.monotonic()
+            print("show:", SHOWS[show_no].__name__)
     else:
         seen_at = None
         if gone_at is None:
@@ -107,19 +183,16 @@ while True:
         if seated and now - gone_at >= LET_GO:
             seated = False
             print("crystal OUT")
-    glow += (0.04 if (here or seated) else -0.03)
-    glow = max(0.0, min(1.0, glow))
 
-    t = time.monotonic() - t0
-    breathe = 0.5 - 0.5 * math.cos(t * 2 * math.pi / 5)    # slow 5 s breath
-    idle = (int(40 * breathe) + 4, 0, int(70 * breathe) + 8)  # dim purple
-    lit = (255, 200, 230)                                    # soft crystal white-pink
-    sparkle = int(t * 6) % N
-    colors = []
-    for i in range(N):
-        c = tuple(int(idle[k] * (1 - glow) + lit[k] * glow) for k in range(3))
-        if glow > 0.9 and i == sparkle:
-            c = (255, 255, 255)
-        colors.append(c)
-    show(colors)
+    if seated and now - show_start >= SHOW_TIME:
+        show_no = (show_no + 1) % len(SHOWS)
+        show_start = now
+        print("show:", SHOWS[show_no].__name__)
+
+    level += 0.05 if seated else -0.03
+    level = max(0.0, min(1.0, level))
+    if level > 0:
+        show(SHOWS[show_no](now - show_start), level)
+    else:
+        show([(0, 0, 0)] * N)
     time.sleep(0.02)
