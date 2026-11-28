@@ -37,6 +37,7 @@ def wake_mac():
         print("wake failed:", e)
 
 HOLD = 0.3         # crystal must sit this long (seconds) before it counts
+LET_GO = 1.5       # and be gone this long before it counts as taken out
 
 N = 16             # LEDs on the ring
 MAX = 0.30         # top brightness (keeps USB power use low)
@@ -79,23 +80,34 @@ for step in range(0, 256 * 2, 4):
 print("crystal key: ring works, waiting for the crystal")
 
 # 2. Wait / glow
+# The sensor is only just in range inside the camera, so it can flicker
+# for a moment. "seated" only turns off after the crystal has been gone
+# for LET_GO seconds, so a flicker doesn't count as taking it out.
 glow = 0.0           # 0 = idle, 1 = full crystal glow
-was = None
-since = time.monotonic()
-woke = False
+seated = False
+seen_at = None       # when the sensor started seeing it this time
+gone_at = None       # when the sensor last stopped seeing it
 t0 = time.monotonic()
 while True:
+    now = time.monotonic()
     here = crystal_here()
     led.value = here
-    if here != was:
-        print("crystal IN" if here else "crystal OUT")
-        was = here
-        since = time.monotonic()
-        woke = False
-    if here and not woke and time.monotonic() - since >= HOLD:
-        wake_mac()
-        woke = True
-    glow += (0.04 if here else -0.03)
+    if here:
+        gone_at = None
+        if seen_at is None:
+            seen_at = now
+        if not seated and now - seen_at >= HOLD:
+            seated = True
+            print("crystal IN")
+            wake_mac()
+    else:
+        seen_at = None
+        if gone_at is None:
+            gone_at = now
+        if seated and now - gone_at >= LET_GO:
+            seated = False
+            print("crystal OUT")
+    glow += (0.04 if (here or seated) else -0.03)
     glow = max(0.0, min(1.0, glow))
 
     t = time.monotonic() - t0
