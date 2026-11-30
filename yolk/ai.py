@@ -72,14 +72,26 @@ def api_key():
 
 def save_key():
     import getpass
-    key = getpass.getpass("Paste your Anthropic API key (it won't show), then press Return: ").strip()
+    import re
+    key = getpass.getpass("Paste your Anthropic API key (it won't show), then press Return: ")
+    key = re.sub(r"\x1b\[[0-9;]*[A-Za-z]|\s", "", key)    # stray arrow keys / spaces sneak in
+    if "sk-ant-" in key:
+        key = key[key.index("sk-ant-"):]
     if not key:
         print("Nothing saved.")
         return
     DATA.mkdir(parents=True, exist_ok=True)
     KEY.write_text(key + "\n")
     KEY.chmod(0o600)                    # readable by you only
-    print(f"Saved to {KEY}. YOLK can think now.")
+    print(f"Saved to {KEY}.")
+    try:
+        import keycheck
+        ok = keycheck.works()
+        print({True: "Checked it: it works. YOLK can think now.",
+               False: "Anthropic says that key doesn't work. Try copying it again.",
+               None: "Couldn't reach Anthropic to check it, but it's saved."}[ok])
+    except Exception:
+        pass
 
 
 def earlier_lines(n=12):

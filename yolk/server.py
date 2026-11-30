@@ -610,6 +610,13 @@ def keep_nudging():
         time.sleep(60)
         while True:
             try:
+                import keycheck
+                warned = keycheck.check()           # her API key: running out soon, or dead
+                if warned:
+                    print(f"Texted (key): {warned}")
+            except Exception as e:
+                print("YOLK couldn't check her key:", e)
+            try:
                 import sunday
                 if sunday.check():                  # Sunday evening: the weekly letter
                     print("Sent the Sunday letter")

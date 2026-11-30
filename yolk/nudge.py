@@ -48,7 +48,7 @@ SONG_PLAYS = 5
 MAX_A_DAY = 3                           # her own texts a day, at most
 SPACING = 1.5 * 3600                    # at least this long between two of her own texts
 URGENT = ("tomorrow", "streak", "wedding", "payday")   # go whenever, not at a planned time
-NOT_HERS = ("reminder", "letter", "test")      # texts that don't count toward her 3 a day
+NOT_HERS = ("reminder", "letter", "test", "key")    # texts that don't count toward her 3 a day
 LATE_OK = 3 * 3600                      # a timed reminder still goes out this late (Mac asleep at the time)
 
 
