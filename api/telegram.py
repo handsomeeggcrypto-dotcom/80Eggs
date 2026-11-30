@@ -6,14 +6,21 @@ lives in Vercel as TELEGRAM_BOT_TOKEN, never in this public repo.
 
   /pop     → menu picture + a "Play Tomochi Pop" button
   /scores  → top 5 on the Tomochi Pop leaderboards (from /api/scores) + a Play button
+
+If the bot goes quiet:
+  /api/telegram?check   asks Telegram where it sends the bot's messages and the last
+                        error it got (shows no token)
+  /api/telegram?fix     points the bot back at WEBHOOK (harmless to run twice)
 """
 import html
 import json
 import os
+import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler
 
 SITE = "https://www.81eggs.com"
+WEBHOOK = SITE + "/api/telegram"
 COMMANDS = {
     "/pop": {
         "photo": SITE + "/bubbles/assets/menu/menu_01.jpg",
@@ -84,10 +91,29 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        q = self.path.partition("?")[2]
+        text = "Tomochi Pop bot is here. Talk to it on Telegram."
+        try:
+            if q.startswith("fix"):
+                r = telegram("setWebhook", {"url": WEBHOOK, "allowed_updates": ["message", "channel_post"]})
+                text = "reconnect: " + json.dumps(r)
+            if q.startswith(("check", "fix")):
+                me = telegram("getMe", {}).get("result", {})
+                info = telegram("getWebhookInfo", {}).get("result", {})
+                info.pop("ip_address", None)
+                text += "\n\nbot: @%s\nshould be: %s\nwebhook: %s" % (
+                    me.get("username"), WEBHOOK, json.dumps(info, indent=1))
+        except urllib.error.HTTPError as e:
+            text = "Telegram said %s: %s" % (e.code, e.read().decode(errors="replace")[:300])
+        except Exception as e:
+            text = "couldn't ask Telegram: %s" % e
+        body = text.encode()
         self.send_response(200)
-        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(b"Tomochi Pop bot is here. Talk to it on Telegram.")
+        self.wfile.write(body)
 
     def do_POST(self):
         try:
