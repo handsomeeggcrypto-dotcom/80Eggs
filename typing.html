@@ -120,6 +120,21 @@
   --sun1:#2be5ff; --sun2:#ff4fd8; --grid:#3a6ea5;
   --title-font:var(--title); --type-weight:400;
 }
+/* BLORP MUSEUM — 90s web: starfield, gold frames, Win95 buttons, WordArt */
+.theme-blorp{
+  --mono:'Courier New',Courier,monospace;
+  --bg:#050522; --bg2:#0a0a4a;
+  --accent:#3fa9ff; --accent2:#ffff33;
+  --panel:rgba(0,0,40,.82); --border:#3fa9ff;
+  --hud:#39ff14; --hud2:#ffff33;
+  --text-dim:#5d6fb8; --text-on:#ffffff; --text-glow:#9fe0ff;
+  --error:#ff3b3b;
+  --key-face:#c0c0c0; --key-edge:#808080; --key-text:#000;
+  --key-press:#3fa9ff; --key-hint:#000080;
+  --sun1:#3fa9ff; --sun2:#0a0a4a; --grid:#3fa9ff;
+  --title-font:Impact,'Arial Black',sans-serif; --type-weight:700;
+  font-family:var(--mono);
+}
 
 /* ===================== BASE ===================== */
 *{box-sizing:border-box;margin:0;padding:0}
@@ -153,8 +168,8 @@ body{
   mask-image:repeating-linear-gradient(180deg,#000 0 10px,transparent 10px 16px);
   animation:sunpulse 5s ease-in-out infinite;
 }
-.theme-tron .bg-sun,.theme-phosphor .bg-sun,.theme-neon .bg-sun,.theme-mech .bg-sun,.theme-cotton .bg-sun,.theme-y2k .bg-sun{display:none}
-.theme-neon .bg-grid,.theme-cotton .bg-grid{display:none}
+.theme-tron .bg-sun,.theme-phosphor .bg-sun,.theme-neon .bg-sun,.theme-mech .bg-sun,.theme-cotton .bg-sun,.theme-y2k .bg-sun,.theme-blorp .bg-sun{display:none}
+.theme-neon .bg-grid,.theme-cotton .bg-grid,.theme-blorp .bg-grid{display:none}
 @keyframes sunpulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:.7;transform:scale(1.03)}}
 .bg-grid{
   position:absolute; left:-20%; right:-20%; bottom:-10%; height:55%;
@@ -526,6 +541,83 @@ body{
 }
 .theme-y2k .logo h1 .slash{-webkit-text-fill-color:var(--accent2);color:var(--accent2)}
 
+/* ---- BLORP MUSEUM THEME (90s web page) ---- */
+.bg-starfield,.bg-ufo,.blorp-marquee{display:none}
+.theme-blorp .bg-starfield{display:block;position:absolute;inset:0;
+  background-color:#050522;
+  background-image:
+    radial-gradient(1px 1px at 12px 18px,#fff 99%,transparent),
+    radial-gradient(1px 1px at 70px 90px,#9fe0ff 99%,transparent),
+    radial-gradient(2px 2px at 140px 40px,#fff 99%,transparent),
+    radial-gradient(1px 1px at 180px 150px,#ffff99 99%,transparent),
+    radial-gradient(1px 1px at 40px 170px,#fff 99%,transparent),
+    radial-gradient(1px 1px at 110px 130px,#fff 99%,transparent);
+  background-size:200px 200px}
+.theme-blorp .bg-ufo{display:block;position:absolute;top:14%;left:-80px;font-size:42px;
+  animation:ufoFly 22s linear infinite}
+@keyframes ufoFly{0%{transform:translate(0,0)}25%{transform:translate(30vw,-30px)}50%{transform:translate(60vw,20px)}
+  75%{transform:translate(90vw,-20px)}100%{transform:translate(calc(100vw + 160px),0)}}
+.theme-blorp .bg-scan{display:none}
+.theme-blorp .bg-vignette{box-shadow:none}
+.theme-blorp .blorp-marquee{display:block;overflow:hidden;white-space:nowrap;flex:none;
+  margin-left:96px;border:3px ridge #3fa9ff;background:#000;color:#39ff14;font:15px 'Courier New',monospace;padding:3px 0}
+.blorp-marquee span{display:inline-block;padding-left:100%;animation:marq 26s linear infinite}
+@keyframes marq{to{transform:translateX(-100%)}}
+/* WordArt logo */
+.theme-blorp .logo h1{font-weight:400;color:#7fd8ff;letter-spacing:.02em;-webkit-text-stroke:1px #e6fbff;
+  text-shadow:1px 1px 0 #1a5fd6,2px 2px 0 #1a5fd6,3px 3px 0 #0b3a9a,4px 4px 0 #000}
+.theme-blorp .logo h1 .slash{color:#ff66cc;text-shadow:1px 1px 0 #7a0050,3px 3px 0 #000}
+.theme-blorp .logo h1 .wl{display:inline-block;animation:wave 2.4s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.theme-blorp .logo .sub{font-family:'Comic Sans MS','Chalkboard SE',cursive;letter-spacing:0;font-size:13px;opacity:1}
+/* stat boxes */
+.theme-blorp .stat{border-radius:0;border:3px outset #3fa9ff;background:#000033;box-shadow:none}
+.theme-blorp .stat .lab{font-family:'Comic Sans MS','Chalkboard SE',cursive;letter-spacing:0;font-size:11px}
+.theme-blorp .stat .val{font-family:'Courier New',monospace;font-weight:700;text-shadow:none}
+.theme-blorp .eq i{background:#ff66cc;box-shadow:none}
+/* Win95 bevel buttons */
+.theme-blorp .themebar button,.theme-blorp .opt,.theme-blorp .go,.theme-blorp .mebtn,.theme-blorp .finishbtn{
+  border-radius:0;opacity:1;color:#000;text-shadow:none;
+  font-family:'MS Sans Serif',Tahoma,Geneva,sans-serif;font-weight:700;
+  background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;
+  box-shadow:inset -1px -1px 0 #808080,inset 1px 1px 0 #dfdfdf}
+.theme-blorp .themebar button.on,.theme-blorp .opt.sel,.theme-blorp .go:active,.theme-blorp .themebar button:active{
+  border-color:#404040 #fff #fff #404040;box-shadow:inset 1px 1px 0 #808080;
+  background:linear-gradient(90deg,#000080,#1084d0);color:#fff}
+.theme-blorp .opt .d{font-weight:400}
+.theme-blorp .go.ghost{margin-top:10px}
+.theme-blorp .go.copied{background:#39ff14!important}
+/* the gold picture frame */
+.theme-blorp .panel{border-radius:0;border:5px ridge #d4a017;background:rgba(0,0,40,.85);
+  box-shadow:5px 5px 0 rgba(0,0,0,.6)}
+.theme-blorp .panel::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;
+  background:linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,violet)}
+.theme-blorp .panel .prompt{font-family:'Comic Sans MS','Chalkboard SE',cursive;letter-spacing:0;font-size:15px}
+.theme-blorp .panel .prompt::before{content:"\2605  "}
+.theme-blorp .ch.ok{text-shadow:none;color:#9fe0ff}
+.theme-blorp .ch.bad{text-shadow:none;background:#ffff33;color:#c00000}
+.theme-blorp .ch.cur{background:#ffff33;color:#000;box-shadow:none;border-radius:0}
+/* grey keyboard keys */
+.theme-blorp .key{border-radius:0;border:2px solid;border-color:#fff #404040 #404040 #fff;
+  box-shadow:inset -1px -1px 0 #808080,inset 1px 1px 0 #dfdfdf;font-family:Tahoma,Geneva,sans-serif;font-weight:700}
+.theme-blorp .key.nexthint{background:#ffff33;color:#000080;border-color:#fff #404040 #404040 #fff;
+  box-shadow:inset -1px -1px 0 #808080,0 0 0 2px #ff66cc}
+.theme-blorp .key.pressed{border-color:#404040 #fff #fff #404040;box-shadow:inset 1px 1px 0 #808080;color:#fff}
+.theme-blorp .footer{font-family:'Comic Sans MS','Chalkboard SE',cursive;letter-spacing:0;opacity:.9;font-size:12px}
+/* start/result cards */
+.theme-blorp .overlay{background:rgba(0,0,30,.75);backdrop-filter:none}
+.theme-blorp .card{border-radius:0;border:5px ridge #d4a017;background:rgba(0,0,40,.95);box-shadow:6px 6px 0 rgba(0,0,0,.6)}
+.theme-blorp .card h2{font-family:Impact,'Arial Black',sans-serif;font-weight:400;color:#7fd8ff;-webkit-text-stroke:1px #e6fbff;
+  text-shadow:1px 1px 0 #1a5fd6,2px 2px 0 #1a5fd6,3px 3px 0 #0b3a9a,5px 5px 0 #000}
+.theme-blorp .card .tag,.theme-blorp .optblock .ol,.theme-blorp .hint{font-family:'Comic Sans MS','Chalkboard SE',cursive;letter-spacing:0}
+.theme-blorp .optblock .ol{color:#ffff33;text-decoration:underline;font-size:13px}
+.theme-blorp .bigwpm{text-shadow:3px 3px 0 #0b3a9a}
+.theme-blorp .rcell,.theme-blorp .reccol,.theme-blorp .mesec{border-radius:0;border:2px dashed #3fa9ff;background:#000033}
+.theme-blorp .rcell .rv,.theme-blorp .mebig,.theme-blorp .mestreak{text-shadow:none}
+.theme-blorp .reccol h3,.theme-blorp .mesec h3{text-shadow:none;color:#ffff33}
+body:has(.theme-blorp) #back-btn{font-family:Tahoma,Geneva,sans-serif;font-weight:700;letter-spacing:0;color:#000;text-shadow:none;
+  background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;box-shadow:none}
+
 /* ---- RECORDS UI ---- */
 .recwrap{display:flex;gap:14px;text-align:left;margin:18px 0;flex-wrap:wrap}
 .reccol{flex:1 1 220px;border:1px solid var(--key-edge);border-radius:10px;background:var(--panel);padding:12px 14px}
@@ -613,11 +705,14 @@ body{
     <div class="bg-clouds"></div>
     <div class="bg-holo"></div>
     <div class="bg-stars"></div>
+    <div class="bg-starfield"></div>
+    <div class="bg-ufo">🛸</div>
     <div class="bg-scan"></div>
     <div class="bg-vignette"></div>
   </div>
 
   <div class="screen">
+    <div class="blorp-marquee" aria-hidden="true"><span>★ WELCOME 2 THE BLORP TYPING ROOM ★ PLEASE DO NOT TYPE ON THE GLASS ★ BLORPS TYPE WITH 3 FINGERS, U HAVE 10, NO EXCUSES ★ SIGN OUR GUESTBOOK!!! ★ BEST VIEWED IN NETSCAPE NAVIGATOR 4.0 AT 800x600 ★</span></div>
     <!-- HUD -->
     <div class="hud">
       <div class="logo">
@@ -641,6 +736,7 @@ body{
           <button data-theme="theme-mech">MECH</button>
           <button data-theme="theme-cotton">COTTON</button>
           <button data-theme="theme-y2k">Y2K</button>
+          <button data-theme="theme-blorp">BLORP</button>
         </div>
         <div class="themebar" id="audiobar">
           <button class="audio-toggle on" data-audio="music">♪ MUSIC</button>
@@ -685,6 +781,7 @@ body{
           <div class="opt" data-theme="theme-mech">MECH<span class="d">EXO-HUD</span></div>
           <div class="opt" data-theme="theme-cotton">COTTON<span class="d">CANDY SKY</span></div>
           <div class="opt" data-theme="theme-y2k">Y2K<span class="d">MILLENNIUM</span></div>
+          <div class="opt" data-theme="theme-blorp">BLORP<span class="d">MUSEUM '98</span></div>
         </div>
       </div>
 
@@ -1107,7 +1204,8 @@ const SFX={
   'theme-runner':  {type:'sawtooth',freq:340, dur:0.07, gain:0.14, glide:-70, filter:1400},
   'theme-phosphor':{type:'noise',   freq:0,   dur:0.035,gain:0.22},
   'theme-neon':    {type:'sawtooth',freq:1000,dur:0.05, gain:0.15, glide:0,  filter:1600},
-  'theme-mech':    {type:'square',  freq:170, dur:0.09, gain:0.20, glide:-90, filter:900}
+  'theme-mech':    {type:'square',  freq:170, dur:0.09, gain:0.20, glide:-90, filter:900},
+  'theme-blorp':   {type:'sine',    freq:420, dur:0.08, gain:0.20, glide:380}
 };
 function playTone(p){
   const t=actx.currentTime;
@@ -1316,7 +1414,8 @@ const THEME_META = {
   'theme-neon':   {title:'NEON<span class="slash">//</span>SIGNS', sub:'STRIP DISTRICT // AFTER DARK', fl:'MODE: NIGHTLIFE', fr:'POWER: ON', stitle:'NEON//SIGNS'},
   'theme-mech':   {title:'EXO<span class="slash">//</span>FRAME', sub:'MECH OS 4.4 // PILOT LINK ACTIVE', fl:'SYS: NOMINAL', fr:'HUD: LOCKED', stitle:'EXO//FRAME'},
   'theme-cotton': {title:'COTTON<span class="slash">//</span>CANDY', sub:'DREAM SKY // SUGARWAVE 88', fl:'MODE: SWEET', fr:'FLAVOR: BUBBLEGUM', stitle:'COTTON//CANDY'},
-  'theme-y2k':    {title:'Y2K<span class="slash">//</span>FUTURE', sub:'MILLENNIUM SYSTEM 2000', fl:'MODE: TURBO', fr:'STATUS: ONLINE 24/7', stitle:'Y2K//FUTURE'}
+  'theme-y2k':    {title:'Y2K<span class="slash">//</span>FUTURE', sub:'MILLENNIUM SYSTEM 2000', fl:'MODE: TURBO', fr:'STATUS: ONLINE 24/7', stitle:'Y2K//FUTURE'},
+  'theme-blorp':  {title:'BLORP<span class="slash">*</span>TYPER', sub:'~*~ the #1 typing tutor 4 small blue aliens ~*~', fl:'YOU ARE VISITOR #42069', fr:'BEST VIEWED AT 800x600', stitle:'BLORP TYPER'}
 };
 
 /* =========================================================
@@ -1893,6 +1992,16 @@ function applyTheme(t){
   app.className=t;
   const m=THEME_META[t];
   $('logoTitle').innerHTML=m.title;
+  if(t==='theme-blorp'){ // WordArt wave, one letter at a time
+    let i=0;
+    $('logoTitle').querySelectorAll(':scope,:scope .slash').forEach(el=>{
+      [...el.childNodes].forEach(n=>{ if(n.nodeType!==3) return;
+        const f=document.createDocumentFragment();
+        [...n.textContent].forEach(c=>{ const sp=document.createElement('span'); sp.className='wl';
+          sp.style.animationDelay=(i++*.09)+'s'; sp.textContent=c; f.appendChild(sp); });
+        n.replaceWith(f); });
+    });
+  }
   $('logoSub').textContent=m.sub;
   $('fLeft').textContent=m.fl;
   $('fRight').textContent=m.fr;
