@@ -17,6 +17,7 @@ the pairing page until they enter the code.
 import hashlib
 import json
 import os
+import random
 import secrets
 import re
 import subprocess
@@ -99,7 +100,7 @@ def stamp(mem):
     return int(mem.get("last_seen", 0) or 0)
 
 
-COUNTERS = ("visits", "desk_visits", "affection", "dreams_seen")
+COUNTERS = ("visits", "desk_visits", "affection", "dreams_seen", "checkins")
 
 
 MERGED = DATA / "memory_synced.txt"   # what both sides agreed on at the last sync
@@ -197,6 +198,52 @@ def stats():
         "mood_avg": round(sum(moods) / len(moods), 1) if moods else None,
         "total": len(entries),
     }
+
+
+# The same check-in as SHELL's (talk.lua), from the Mac or the phone: a mood and the
+# habits done today, filed under today's local day (SHELL's clock is local time too),
+# so the next plug-in carries it to SHELL like one made there.
+MOODS = [("rough", "dying"), ("meh", "tired"), ("okay", "ok"), ("good", "good"), ("great", "great")]
+MOOD_LINES = ["rough day. i'm sorry. i'm right here. well. in here.", "meh. noted. tomorrow's a new egg.",
+              "okay is okay. okay?", "good. i like good.", "great! i knew it. i could feel it from here."]
+
+
+def checkin_view():
+    entries, today = read_log(LOG), local_day(time.time())
+    e = entries.get(today)
+    week = [{"day": d, "mood": (entries.get(d) or {}).get("mood") or None,
+             "habits": (entries.get(d) or {}).get("habits", [])} for d in range(today - 6, today + 1)]
+    return {"habits": habits(), "today": {"mood": e["mood"] or None, "habits": e["habits"]} if e else None,
+            "week": week, "streaks": {h: streak(entries, h, today) for h in habits()},
+            "hello": random.choice(["check-in time. this is the part where i learn things about you.",
+                                    "daily check-in. be honest. i'll know if you're not.", "hi. report in."])}
+
+
+def checkin_save(mood, done):
+    if not 1 <= mood <= 5:
+        return {"error": "mood?"}
+    known = habits()
+    done = sorted({h for h in done if h in known})
+    now = time.time()
+    today = local_day(now)
+    with _shell_lock:
+        entries = read_log(LOG)
+        entries[today] = {"day": today, "time": int(now + time.localtime(now).tm_gmtoff), "mood": mood, "habits": done}
+        write_log(LOG, entries)
+        mem = read_mem(MEMORY)
+        n = mem.get("checkins", "")
+        mem["checkins"] = str((int(n) if n.isdigit() else 0) + 1)
+        write_mem(MEMORY, mem)
+    sync()
+    lines = [(MOOD_LINES[mood - 1], MOODS[mood - 1][1])]
+    best = max(((streak(entries, h, today), h) for h in done), default=(0, None))
+    if not done:
+        lines.append(("nothing checked off. that's allowed. resting is a habit too.", "ok"))
+    elif best[0] >= 2:
+        lines.append((f"{best[1]}: {best[0]} days in a row. i'm keeping track. obviously.", "love"))
+    else:
+        lines.append((f"{len(done)} done today. that's {len(done)} more than an egg does.", "good"))
+    return {"lines": [{"text": t, "face": f} for t, f in lines], **checkin_view()}
 
 
 # ------------------------------------------------------------------ meditation
@@ -304,6 +351,8 @@ def brought_lines():
     t = []
     if took.get("checkins"):
         t.append(some(took["checkins"], "a check-in", "check-ins"))
+    if took.get("quests"):
+        t.append(some(took["quests"], "a quest", "quests"))
     if took.get("meditations"):
         t.append(some(took["meditations"], "a meditation", "meditations"))
     if took.get("letters"):
@@ -510,6 +559,8 @@ def _sync():
     if log:
         write_log(LOG, log)
         write_log(SHELL / "log.txt", log)
+    import quests                       # QUEST LOG: SHELL's and the Mac/phone's, merged
+    trip("took", "quests", quests.on_sync(SHELL))
     med = SHELL / "med" / "sessions.txt"
     if med.exists():
         known = set(SHELL_MEDITATIONS.read_text().splitlines()) if SHELL_MEDITATIONS.exists() else set()
@@ -886,11 +937,25 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(200, speak_clip(text), "audio/mp4")
                 except Exception as e:
                     return self.send(500, {"error": str(e)})
+            if rest == "quests":             # check-in + QUEST LOG (static/quests.html)
+                return self.send(200, (STATIC / "quests.html").read_bytes(), TYPES[".html"])
+            if rest == "api/quests":
+                import quests
+                return self.send(200, quests.view(on_mac=False))
+            if rest == "api/checkin":
+                return self.send(200, checkin_view())
             return self.send(200, (STATIC / "phone.html").read_bytes(), TYPES[".html"])
         if path == "/pair":
             path = "/pair.html"
         if path == "/station":
             path = "/station.html"
+        if path == "/quests":               # check-in + QUEST LOG, the same as SHELL's
+            return self.send(200, (STATIC / "quests.html").read_bytes(), TYPES[".html"])
+        if path == "/api/quests":
+            import quests
+            return self.send(200, quests.view(on_mac=self.on_mac()))
+        if path == "/api/checkin":
+            return self.send(200, checkin_view())
         if path == "/api/ambient":
             return self.send(200, ambient())
         if path == "/api/numbers":           # the Station asks every minute (numberstation.py)
@@ -1047,6 +1112,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(413, {"error": "recording too long"})
             return self.send(200, chat.talk(self.rfile.read(n), new="new=1" in self.path))
         data = self.body()
+        if path == "/api/quests" or (path.startswith("/p/") and path.endswith("/api/quests")):
+            import quests
+            return self.send(200, quests.act(data, on_mac=path == "/api/quests" and self.on_mac()))
+        if path == "/api/checkin" or (path.startswith("/p/") and path.endswith("/api/checkin")):
+            try:
+                mood = int(data.get("mood") or 0)
+            except (TypeError, ValueError):
+                mood = 0
+            done = [str(h) for h in data.get("habits", []) if isinstance(h, str)]
+            r = checkin_save(mood, done)
+            return self.send(400 if r.get("error") else 200, r)
         if path == "/api/finance":
             if not self.on_mac():
                 return self.send(403, {"error": "only on the mac"})

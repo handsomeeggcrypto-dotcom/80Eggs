@@ -27,6 +27,7 @@
   header small { display: block; color: var(--dim); font-size: 13px; }
   .tab { font: inherit; font-size: 14px; padding: 7px 10px; border: 2px solid var(--dim); border-radius: 4px;
          background: none; color: var(--yolk); }
+  a.tab { text-decoration: none; margin-right: -4px; }
   .tab.on { background: var(--yolk); color: var(--bg); border-color: var(--yolk); }
   .tab .dot { display: none; width: 8px; height: 8px; border-radius: 50%; background: #ff5a3c; margin-left: 4px; vertical-align: middle; }
   .tab.new .dot { display: inline-block; }
@@ -62,6 +63,7 @@
 <header>
   <img id="face" src="face/good.png" alt="">
   <div class="who"><b>YOLK</b><small id="status">waking up...</small></div>
+  <a class="tab" id="questsLink" href="quests">quests</a>
   <button class="tab" id="tab">letters<span class="dot"></span></button>
 </header>
 <a id="move">📍 this is the old home-wi-fi version. tap here to open the new one (works anywhere, and i can hear you). then add that one to your home screen and delete this icon.</a>

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0806">
+<title>YOLK . quests</title>
+<style>
+  /* SHELL's check-in and QUEST LOG, on the Mac (/quests) and the phone (/p/<key>/quests).
+     Same files and rules as SHELL (yolk/quests.py, check-ins in server.py); every plug-in
+     merges them, so whatever you do here shows up on the iPod and the other way round. */
+  :root { --bg: #0a0806; --panel: #16120c; --yolk: #ffc21a; --dim: #8a6410; --ink: #f2eadb; --line: #2a2010;
+          --green: #6ee68c; --track: #3a2e16;
+          --r1: #cdcdcd; --r2: #6ee68c; --r3: #5aa0ff; --r4: #c478ff; --r5: #ffd628; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.35 ui-monospace, Menlo, monospace;
+               -webkit-text-size-adjust: 100%; }
+  body { padding: env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 20px); }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 14px; }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 0 10px; }
+  header img { width: 56px; height: 56px; image-rendering: pixelated; flex: none; }
+  header .who { flex: 1; min-width: 0; }
+  header b { color: var(--yolk); letter-spacing: .12em; }
+  #say { display: block; color: var(--ink); font-size: 14px; min-height: 1.35em; }
+  a.back { color: var(--yolk); text-decoration: none; border: 2px solid var(--dim); border-radius: 4px; padding: 6px 10px; font-size: 14px; }
+  nav { display: flex; gap: 8px; margin-bottom: 14px; }
+  nav button { flex: 1; }
+  button { font: inherit; font-weight: bold; padding: 10px 12px; border: 2px solid var(--dim); border-radius: 4px;
+           background: none; color: var(--yolk); cursor: pointer; }
+  button.on, button.go { background: var(--yolk); color: var(--bg); border-color: var(--yolk); }
+  button:disabled { opacity: .5; }
+  .card { background: var(--panel); border: 2px solid var(--line); border-radius: 4px; padding: 12px; margin-bottom: 12px; }
+  h2 { margin: 0 0 10px; font-size: 13px; color: var(--dim); letter-spacing: .12em; font-weight: normal; }
+  .hide { display: none !important; }
+
+  /* check-in */
+  .moods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .moods button { padding: 8px 2px; font-weight: normal; font-size: 13px; color: var(--ink); border-color: var(--line); }
+  .moods img { display: block; width: 40px; height: 40px; margin: 0 auto 4px; image-rendering: pixelated; }
+  .moods button.on { background: var(--panel); border-color: var(--yolk); color: var(--yolk); }
+  .habit { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font-weight: normal;
+           color: var(--ink); border-color: var(--line); margin-bottom: 6px; }
+  .habit .box { color: var(--dim); }
+  .habit.on { background: none; border-color: var(--yolk); color: var(--yolk); }
+  .habit.on .box { color: var(--yolk); }
+  .habit .streak { margin-left: auto; color: var(--dim); font-size: 13px; }
+  #save { width: 100%; margin-top: 6px; }
+  .week { display: grid; grid-template-columns: 90px repeat(7, 1fr); gap: 4px 2px; align-items: center; font-size: 13px; }
+  .week img { width: 24px; height: 24px; image-rendering: pixelated; display: block; margin: 0 auto; }
+  .week .lbl { color: var(--dim); text-align: center; font-size: 11px; }
+  .week .name { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--track); margin: 0 auto; }
+  .dot.on { background: var(--yolk); }
+  .none { width: 24px; height: 24px; margin: 0 auto; border: 1px dashed var(--line); border-radius: 50%; }
+
+  /* quest log */
+  .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .top .title { color: var(--yolk); font-weight: bold; letter-spacing: .1em; }
+  .top .power { text-align: right; color: var(--dim); font-size: 13px; }
+  .top .power b { display: block; color: var(--r5); font-size: 20px; }
+  .pips { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+  .pip { width: 11px; height: 11px; transform: rotate(45deg); background: var(--dim); }
+  .pip.on { background: var(--yolk); }
+  .bar { height: 7px; background: var(--track); border-radius: 1px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--yolk); }
+  .bar.full i { background: var(--green); }
+  .list h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 15px; color: var(--yolk); }
+  .list h3 span { color: var(--dim); font-size: 13px; font-weight: normal; }
+  .list h3 .edit { margin-left: auto; padding: 2px 8px; font-size: 12px; font-weight: normal; }
+  .list .bar { margin-bottom: 10px; }
+  .q { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; font-weight: normal; color: var(--ink);
+       border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 11px 2px; }
+  .q.done { color: var(--dim); }
+  .q .box { color: var(--yolk); flex: none; }
+  .q .txt { flex: 1; min-width: 0; }
+  .q .sub { display: block; color: var(--dim); font-size: 12px; margin-top: 3px; }
+  .q .sub .bar { margin: 4px 0 0; max-width: 160px; }
+  .q .tag { color: var(--dim); font-size: 12px; flex: none; }
+  .q .x { flex: none; padding: 2px 9px; color: #ff6a5a; border-color: #5a2a20; }
+  .add { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .add input[type=text] { flex: 1; min-width: 140px; }
+  .add label { color: var(--dim); font-size: 13px; display: flex; align-items: center; gap: 4px; }
+  input[type=text], input[type=number] { font: inherit; font-size: 16px; padding: 9px 10px; border-radius: 4px;
+       border: 2px solid var(--dim); background: var(--bg); color: var(--ink); }
+  input:focus { outline: none; border-color: var(--yolk); }
+  #whatnow { width: 100%; margin-bottom: 12px; }
+  .stat { display: grid; grid-template-columns: 1fr 52px 1fr; gap: 8px; align-items: center; margin-bottom: 8px; font-size: 14px; }
+  .stat b { color: var(--yolk); font-weight: normal; }
+  .counts { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; margin-bottom: 8px; }
+  .loot { display: flex; justify-content: space-between; padding: 5px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .loot span:last-child { color: var(--dim); }
+  .more { width: 100%; margin-top: 8px; font-weight: normal; font-size: 13px; }
+
+  /* reveal screens */
+  #over { position: fixed; inset: 0; background: rgba(8, 8, 0, .97); display: flex; flex-direction: column;
+          align-items: center; justify-content: center; text-align: center; padding: 24px; z-index: 5; cursor: pointer; }
+  #over.flash { background: #fff; }
+  .gem { position: relative; width: 120px; height: 120px; margin-bottom: 26px; }
+  .gem i { position: absolute; inset: 0; margin: auto; transform: rotate(45deg); }
+  .gem .a { width: 84px; height: 84px; }
+  .gem .b { width: 58px; height: 58px; filter: brightness(.35); }
+  .gem .c { width: 22px; height: 22px; }
+  .gem.spin .a { animation: pulse .5s ease-in-out infinite alternate; }
+  .gem.spin .c { animation: grow 1.4s linear forwards; }
+  @keyframes pulse { to { width: 100px; height: 100px; } }
+  @keyframes grow { from { width: 0; height: 0; } to { width: 58px; height: 58px; } }
+  #over .r { font-size: 18px; letter-spacing: .14em; font-weight: bold; }
+  #over .n { font-size: 22px; color: #fff; margin: 8px 0; }
+  #over .p, #over .why, #over .hint { color: var(--dim); font-size: 14px; }
+  #over .flav { margin-top: 10px; font-style: italic; }
+  #over .why { margin-top: 26px; }
+  #over .hint { margin-top: 14px; }
+  #over img { width: 96px; height: 96px; image-rendering: pixelated; margin-bottom: 14px; }
+  #over .big { color: var(--yolk); font-size: 22px; font-weight: bold; letter-spacing: .08em; }
+  #over .mid { color: #fff; font-size: 18px; margin: 8px 0; }
+  #over .row { display: flex; gap: 8px; margin-top: 22px; flex-wrap: wrap; justify-content: center; }
+  .spark { position: absolute; width: 4px; height: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img id="face" src="" alt="">
+    <div class="who"><b>YOLK</b><span id="say">...</span></div>
+    <a class="back" id="back" href="/">← yolk</a>
+  </header>
+  <nav><button id="tCheck">CHECK IN</button><button id="tQuest">QUEST LOG</button></nav>
+
+  <section id="checkin">
+    <div class="card"><h2>HOW ARE YOU FEELING TODAY?</h2><div class="moods" id="moods"></div></div>
+    <div class="card"><h2>WHAT DID YOU DO TODAY? CHECK THEM OFF.</h2><div id="habits"></div>
+      <button class="go" id="save">CHECK IN</button></div>
+    <div class="card"><h2>THE LAST 7 DAYS</h2><div class="week" id="week"></div></div>
+  </section>
+
+  <section id="quests" class="hide">
+    <div class="card"><div class="top"><div><div class="title">QUEST LOG</div><div id="rank"></div></div>
+      <div class="power">POWER<b id="power"></b></div></div><div class="pips" id="pips"></div></div>
+    <button class="go" id="whatnow">WHAT NOW? <span style="font-weight:normal">pick one for me</span></button>
+    <div id="lists"></div>
+    <div class="card"><h2>CHARACTER</h2><div id="stats"></div></div>
+    <div class="card"><h2>VAULT</h2><div class="counts" id="counts"></div><div id="vault"></div></div>
+  </section>
+</div>
+<div id="over" class="hide"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const PHONE = location.pathname.startsWith("/p/");
+const faceSrc = n => PHONE ? "face/" + n + ".png" : "/faces/" + n + ".png";
+const MOODS = [["rough", "dying"], ["meh", "tired"], ["okay", "ok"], ["good", "good"], ["great", "great"]];
+const RC = ["--r1", "--r2", "--r3", "--r4", "--r5"].map(v => getComputedStyle(document.documentElement).getPropertyValue(v).trim());
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+$("back").href = PHONE ? "./" : "/";
+$("back").textContent = PHONE ? "← chat" : "← yolk";
+
+function say(text, face) { $("say").textContent = text; $("face").src = faceSrc(face || "good"); }
+async function api(name, body) {
+  const r = await fetch("api/" + name, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+                                           : { cache: "no-store" });
+  return r.json();
+}
+function oops() { say("i can't reach the mac from here. is it asleep?", "dying"); }
+
+// ------------------------------------------------------------ tabs
+function tab(which) {
+  const q = which === "quests";
+  $("checkin").classList.toggle("hide", q); $("quests").classList.toggle("hide", !q);
+  $("tCheck").classList.toggle("on", !q); $("tQuest").classList.toggle("on", q);
+  history.replaceState(null, "", "#" + which);
+  q ? loadQuests() : loadCheckin();
+}
+$("tCheck").onclick = () => tab("checkin");
+$("tQuest").onclick = () => tab("quests");
+
+// ------------------------------------------------------------ check-in
+let ck = null, mood = 0, done = new Set();
+function drawCheckin() {
+  $("moods").innerHTML = MOODS.map((m, i) =>
+    `<button data-m="${i + 1}" class="${mood === i + 1 ? "on" : ""}"><img src="${faceSrc(m[1])}" alt="">${i + 1} ${m[0]}</button>`).join("");
+  $("moods").querySelectorAll("button").forEach(b => b.onclick = () => { mood = +b.dataset.m; drawCheckin(); });
+  $("habits").innerHTML = ck.habits.map(h => {
+    const n = ck.streaks[h] || 0;
+    return `<button class="habit${done.has(h) ? " on" : ""}" data-h="${esc(h)}"><span class="box">${done.has(h) ? "[x]" : "[ ]"}</span>${esc(h)}` +
+           `<span class="streak">${n > 1 ? n + " days" : ""}</span></button>`;
+  }).join("");
+  $("habits").querySelectorAll(".habit").forEach(b => b.onclick = () => {
+    const h = b.dataset.h; done.has(h) ? done.delete(h) : done.add(h); drawCheckin(); });
+  $("save").disabled = !mood;
+  $("save").textContent = mood ? (ck.today ? "SAVE CHANGES" : "CHECK IN") : "PICK A MOOD FIRST";
+  const days = ck.week, last = days.length - 1;
+  let g = `<div></div>` + days.map((d, i) => `<div>${d.mood ? `<img src="${faceSrc(MOODS[d.mood - 1][1])}" alt="">` : `<div class="none"></div>`}` +
+           `<div class="lbl">${i === last ? "today" : new Date((d.day + .5) * 864e5).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }).toLowerCase()}</div></div>`).join("");
+  for (const h of ck.habits) g += `<div class="name">${esc(h)}</div>` + days.map(d => `<div class="dot${d.habits.includes(h) ? " on" : ""}"></div>`).join("");
+  $("week").innerHTML = g;
+}
+async function loadCheckin() {
+  try { ck = await api("checkin"); } catch (e) { return oops(); }
+  mood = ck.today ? (ck.today.mood || 0) : 0;
+  done = new Set(ck.today ? ck.today.habits : []);
+  if (ck.today && ck.today.mood) say("you already checked in today. want to change anything?", "sus");
+  else say(ck.hello, "talk");
+  drawCheckin();
+}
+$("save").onclick = async () => {
+  if (!mood) return;
+  $("save").disabled = true;
+  let r;
+  try { r = await api("checkin", { mood, habits: [...done] }); } catch (e) { $("save").disabled = false; return oops(); }
+  if (r.error) { say(r.error, "sus"); $("save").disabled = false; return; }
+  ck = r; drawCheckin();
+  say(r.lines[0].text, r.lines[0].face);
+  setTimeout(() => say(r.lines[1].text, r.lines[1].face), 2600);
+};
+
+// ------------------------------------------------------------ quest log
+let Q = null, editing = {}, vaultAll = false;
+function bar(t) { return `<div class="bar${t >= 10 ? " full" : ""}"><i style="width:${t * 10}%"></i></div>`; }
+function drawQuests() {
+  $("rank").textContent = Q.rank;
+  $("power").textContent = Q.power;
+  $("pips").innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="pip${i < Q.pk % 10 ? " on" : ""}"></i>`).join("");
+  $("lists").innerHTML = Q.lists.map((l, li) => {
+    const n = l.items.length, ed = editing[l.name];
+    const rows = l.items.map((q, qi) => {
+      const full = q.tenths >= 10;
+      let left, sub = "";
+      if (q.kind === "task") left = `<span class="box">${full ? "[x]" : "[ ]"}</span>`;
+      else { left = `<span class="box">${q.tenths * 10}%</span>`; sub = `<span class="sub">${esc(q.sub || "")}${bar(q.tenths)}</span>`; }
+      const tag = q.daily ? (full ? "today" : "daily") : (q.stat ? q.stat.toLowerCase() : "");
+      return `<button class="q${full && q.kind === "task" ? " done" : ""}" data-l="${li}" data-q="${qi}">${left}` +
+             `<span class="txt">${esc(q.text)}${sub}</span><span class="tag">${tag}</span>` +
+             (ed ? `<span class="x" data-x="1">✕</span>` : "") + `</button>`;
+    }).join("");
+    const add = ed ? `<form class="add" data-l="${li}"><input type="text" placeholder="a new quest" maxlength="60">` +
+                     `<label><input type="checkbox"> daily</label><button class="go">ADD</button></form>` : "";
+    return `<div class="card list"><h3>${esc(l.name)} <span>${l.done}/${n}${l.cleared ? " . cleared" : ""}</span>` +
+           `<button class="edit" data-e="${li}">${ed ? "done" : "edit"}</button></h3>${bar(n ? Math.floor(l.done * 10 / n) : 0)}` +
+           (rows || `<div style="color:var(--dim)">(empty list)</div>`) + add + `</div>`;
+  }).join("");
+  $("lists").querySelectorAll(".edit").forEach(b => b.onclick = () => { const l = Q.lists[b.dataset.e]; editing[l.name] = !editing[l.name]; drawQuests(); });
+  $("lists").querySelectorAll(".q").forEach(b => b.onclick = e => tapQuest(Q.lists[b.dataset.l], Q.lists[b.dataset.l].items[b.dataset.q], !!e.target.dataset.x));
+  $("lists").querySelectorAll("form.add").forEach(f => f.onsubmit = async e => {
+    e.preventDefault();
+    const text = f.querySelector("input[type=text]").value.trim();
+    if (!text) return;
+    await doQuest({ do: "add", list: Q.lists[f.dataset.l].name, text, daily: f.querySelector("input[type=checkbox]").checked });
+    say("added. SHELL gets it next time it plugs in.", "good");
+  });
+  $("stats").innerHTML = Q.stats.map(s => `<div class="stat"><span>${s.name}</span><b>LV ${s.level}</b>${bar(s.fifths * 2)}</div>`).join("");
+  $("counts").innerHTML = Q.rarities.map((r, i) => `<span style="color:${RC[i]}">${Q.counts[i]} ${r.slice(0, 3)}</span>`).join("");
+  const shown = vaultAll ? Q.vault : Q.vault.slice(0, 12);
+  $("vault").innerHTML = (Q.vault.length ? shown.map((l, i) => `<div class="loot" data-i="${i}" style="cursor:pointer"><span style="color:${RC[l.r - 1]}">${esc(l.name)}</span><span>+${l.power}</span></div>`).join("")
+                         : `<div style="color:var(--dim)">empty. go do a quest.</div>`) +
+                         (Q.vault.length > 12 ? `<button class="more" id="more">${vaultAll ? "show less" : "show all " + Q.vault.length}</button>` : "");
+  $("vault").querySelectorAll(".loot").forEach(d => d.onclick = () => play([{ kind: "show", item: shown[d.dataset.i] }]));
+  if ($("more")) $("more").onclick = () => { vaultAll = !vaultAll; drawQuests(); };
+}
+async function loadQuests() {
+  try { Q = await api("quests"); } catch (e) { return oops(); }
+  say(pick(["your quests. no hurry. one thing is enough.", "the log. i keep it warm.", "loot awaits. so do the gutters."]), "good");
+  drawQuests();
+  play(Q.events);
+}
+async function doQuest(body) {
+  let r;
+  try { r = await api("quests", body); } catch (e) { return oops(); }
+  if (r.error) return say(r.error, "sus");
+  Q = r; drawQuests();
+  if (r.events && r.events.length) play(r.events);
+}
+function tapQuest(list, q, remove) {
+  if (remove) {
+    if (confirm(`take "${q.text}" off ${list.name}?\nyour loot stays yours.`)) doQuest({ do: "remove", list: list.name, key: q.key });
+    return;
+  }
+  if (q.kind === "task") {
+    if (q.tenths < 10) return doQuest({ do: "check", key: q.key });
+    if (confirm(`uncheck "${q.text}"?\n` + (q.daily ? "back tomorrow either way." : "your loot stays yours."))) doQuest({ do: "uncheck", key: q.key });
+  } else if (q.kind === "money") money(q);
+  else say((q.sub || "") + ". it follows FINANCE on the mac, so it moves on its own.", "sus");
+}
+function money(q) {
+  const o = $("over");
+  o.className = ""; o.onclick = null;
+  o.innerHTML = `<div class="big">${esc(q.text)}</div><div class="mid">saved so far, of $${q.target.toLocaleString()}</div>` +
+    `<input type="number" id="amt" inputmode="numeric" min="0" value="${q.amount}" style="width:180px;text-align:center;font-size:22px">` +
+    `<div class="row">${[-100, -10, 10, 100, 1000].map(n => `<button data-n="${n}">${n > 0 ? "+" : ""}${n}</button>`).join("")}</div>` +
+    `<div class="row"><button class="go" id="amtSave">SAVE</button><button id="amtNo">CANCEL</button></div>`;
+  o.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { $("amt").value = Math.max(0, (+$("amt").value || 0) + +b.dataset.n); });
+  $("amtNo").onclick = () => o.className = "hide";
+  $("amtSave").onclick = () => { o.className = "hide"; doQuest({ do: "amount", key: q.key, amount: Math.max(0, Math.round(+$("amt").value || 0)) }); };
+}
+$("whatnow").onclick = async () => {
+  let r;
+  try { r = await api("quests", { do: "whatnow" }); } catch (e) { return oops(); }
+  const o = $("over");
+  o.className = ""; o.onclick = null;
+  if (!r.pick) {
+    o.innerHTML = `<img src="${faceSrc("love")}" alt=""><div class="big">nothing open.</div><div class="mid">rest. you earned it.</div><div class="hint">tap: ok</div>`;
+    o.onclick = () => o.className = "hide";
+    return;
+  }
+  o.innerHTML = `<img src="${faceSrc("good")}" alt=""><div class="p">WHAT NOW? try this:</div><div class="n">${esc(r.pick.text)}</div>` +
+    `<div class="p">from ${esc(r.pick.list)}${r.pick.stat ? " . " + r.pick.stat : ""}</div><div class="mid" style="color:var(--yolk)">${esc(r.line)}</div>` +
+    `<div class="row"><button class="go" id="wDid">DID IT</button><button id="wAnother">ANOTHER</button><button id="wLater">LATER</button></div>`;
+  $("wDid").onclick = () => { o.className = "hide"; doQuest({ do: "check", key: r.pick.key }); };
+  $("wAnother").onclick = () => $("whatnow").onclick();
+  $("wLater").onclick = () => o.className = "hide";
+};
+
+// ------------------------------------------------------------ loot reveal (like SHELL's engrams)
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+function tapped(o) { return new Promise(r => { o.onclick = () => { o.onclick = null; r(); }; }); }
+function gem(c, spin) { return `<div class="gem${spin ? " spin" : ""}"><i class="a" style="background:${c}"></i><i class="b" style="background:${c}"></i><i class="c" style="background:${c}"></i></div>`; }
+function itemHtml(it, why) {
+  const c = RC[it.r - 1];
+  return gem(c) + `<div class="r" style="color:${c}">${it.rarity}</div><div class="n">${esc(it.name)}</div><div class="p">+${it.power} power</div>` +
+         (it.flavor ? `<div class="flav" style="color:${c}">"${esc(it.flavor)}"</div>` : "") +
+         (why ? `<div class="why">for: ${esc(why)}</div>` : "") + `<div class="hint">tap: nice</div>`;
+}
+let playing = false;
+async function play(events) {
+  if (!events || !events.length || playing) return;
+  playing = true;
+  const o = $("over");
+  for (const e of events) {
+    o.className = "";
+    if (e.kind === "drop") {
+      const c = RC[e.item.r - 1];
+      o.innerHTML = gem(c, true) + `<div class="p">decrypting...</div>`;
+      for (let i = 0; i < 18; i++) {
+        const s = document.createElement("i"); s.className = "spark"; s.style.background = c;
+        s.style.left = 50 + (Math.random() - .5) * 60 + "%"; s.style.top = 45 + (Math.random() - .5) * 40 + "%";
+        setTimeout(() => o.appendChild(s), i * 70);
+      }
+      await Promise.race([wait(1400), tapped(o)]);
+      o.onclick = null;
+      o.className = "flash"; o.innerHTML = ""; await wait(60); o.className = "";
+      o.innerHTML = itemHtml(e.item, e.why);
+    } else if (e.kind === "show") {
+      o.innerHTML = itemHtml(e.item);
+    } else if (e.kind === "level") {
+      o.innerHTML = `<img src="${faceSrc("great")}" alt=""><div class="big">${e.stat} LEVEL UP</div><div class="mid">now level ${e.level}</div><div class="p">look at you, growing.</div><div class="hint">tap: nice</div>`;
+    } else if (e.kind === "rank") {
+      o.innerHTML = `<img src="${faceSrc("love")}" alt=""><div class="big">${e.pk} QUESTS DONE!</div><div class="mid">RANK UP: ${esc(e.rank)}</div><div class="p">a reward waits. it is shiny.</div><div class="hint">tap: open it</div>`;
+    } else if (e.kind === "clear") {
+      o.innerHTML = `<img src="${faceSrc("great")}" alt=""><div class="big">LIST CLEARED</div><div class="mid">${esc(e.list)}</div><div class="p">every box. checked. i'm proud.</div><div class="hint">tap: open it</div>`;
+    }
+    await tapped(o);
+  }
+  o.className = "hide";
+  playing = false;
+}
+
+tab(location.hash === "#quests" ? "quests" : "checkin");
+window.addEventListener("hashchange", () => tab(location.hash === "#quests" ? "quests" : "checkin"));
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !playing) $("quests").classList.contains("hide") ? loadCheckin() : loadQuests(); });
+</script>
+</body>
+</html>
