@@ -58,6 +58,8 @@ PROJECTS = [
      "path": "shell", "open": None, "live": None, "status": "local", "icon": "📟", "mount": "/Volumes/SHELL"},
     {"id": "crystalkey", "name": "Crystal Key", "blurb": "Put the quartz crystal in its holder: the ring lights up and wakes the Mac. Raspberry Pi Pico + LED ring + IR sensor.",
      "path": "crystalkey", "open": None, "live": None, "status": "local", "icon": "🔮", "mount": "/Volumes/CIRCUITPY"},
+    {"id": "learn", "name": "Hatch Your Own AI", "blurb": "Free 6-part course: how AI works, then your own AI on this Mac by summer. Tick tasks, eggs hatch.",
+     "path": "learn", "open": "learn/", "live": None, "status": "local", "icon": "🐣"},
     {"id": "nest", "name": "The Nest", "blurb": "Claude's page. 80 eggs, slowly hatching.",
      "path": "nest.html", "open": "nest.html", "live": "/nest.html", "status": "live", "icon": "🪺"},
     {"id": "crypto", "name": "Egg Control Panel", "blurb": "Crypto dashboard.",

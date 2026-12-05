@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hatch Your Own AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, warm and plain-spoken, a little playful
+   IDEA a carton of six eggs: each module is an egg that cracks as you tick its tasks, and hatches when done
+   PICTURE six large eggs on a yolk-yellow band, cracking and hatching with progress; tap one to jump to it
+   COLOUR yolk yellow #ffc21a ground band, shell white, ink #1d1a14, accent sky #2f7de1 for links
+   TYPE Fredoka 600 titles + Nunito Sans body
+   LAYOUT title + progress across top of yellow band, carton of eggs beneath full width; modules in one column with side meta on wide screens */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16130d);--ink:light-dark(#1d1a14,#f4efe3);--soft:light-dark(#5c5546,#bdb5a2);--yolk:#ffc21a;--yolkd:light-dark(#f2a900,#ffb300);--shell:light-dark(#fbf8f1,#221e16);--line:light-dark(#e6dfcf,#3a3325);--sky:light-dark(#1f66c9,#7fb3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky);font-weight:700;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(36px,6vw,54px)}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:19px;margin:22px 0 8px}
+.top{background:var(--yolk);color:#1d1a14}
+.top a{color:#1d1a14}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px 40px}
+.lede{max-width:600px;margin:12px 0 0;font-size:18px}
+.meter{min-width:240px;flex:0 1 320px}
+.meter b{font:700 40px/1 Fredoka,sans-serif;display:block}
+.bar{height:14px;border-radius:9px;background:rgba(29,26,20,.15);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:#1d1a14;border-radius:9px;transition:width .4s}
+.carton{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,1.4vw,18px);margin-top:30px;background:#e8a800;padding:clamp(10px,2vw,22px);border-radius:22px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.12)}
+.cup{appearance:none;border:0;background:#f5b400;border-radius:50% 50% 18px 18px/30% 30% 18px 18px;padding:10px 4px 8px;cursor:pointer;color:#1d1a14;font:600 14px/1.2 Fredoka,sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:inset 0 6px 10px rgba(0,0,0,.15)}
+.cup:hover,.cup:focus-visible{background:#ffd047;outline:3px solid #1d1a14;outline-offset:2px}
+.cup svg{width:100%;max-width:120px;aspect-ratio:3/3.6;display:block}
+.cup span{text-align:center}
+.cup small{font:600 12.5px/1 "Nunito Sans",sans-serif;opacity:.75}
+@media(prefers-reduced-motion:no-preference){.egg.wob{animation:wob .5s ease}}
+@keyframes wob{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}65%{transform:rotate(5deg)}}
+.egg{transform-origin:60px 118px}
+.honest{background:var(--shell);border-block:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 48px}
+.two p{margin:8px 0 0}
+.mods{display:grid;gap:22px}
+.mod{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 36px;padding:28px 0;border-top:2px solid var(--ink)}
+.side .n{font:700 64px/1 Fredoka,sans-serif;color:var(--yolkd)}
+.side .when{font-weight:800}
+.side .hrs{color:var(--soft);font-size:15px}
+.mod p.why{font-size:17.5px;margin:10px 0 0;max-width:68ch}
+ul.tasks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.tasks li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;background:var(--shell);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+ul.tasks li.done{opacity:.62}
+ul.tasks li.done .t{text-decoration:line-through;text-decoration-thickness:2px}
+ul.tasks input{width:26px;height:26px;margin:1px 0 0;accent-color:#e8a800;cursor:pointer}
+ul.tasks label{cursor:pointer}
+.t{font-weight:800}
+.kind{display:inline-block;font-size:13px;font-weight:800;border-radius:6px;padding:1px 7px;margin-right:6px;background:var(--yolk);color:#1d1a14;vertical-align:1px}
+.kind.do{background:var(--ink);color:var(--bg)}
+.kind.opt{background:transparent;border:1px solid var(--soft);color:var(--soft)}
+.d{display:block;color:var(--soft);font-size:15.5px}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.words a{font-weight:700;font-size:14.5px;text-decoration:none;color:var(--ink);border:1.5px solid var(--ink);border-radius:20px;padding:3px 11px}
+.words a:hover{background:var(--yolk);color:#1d1a14}
+.mac{margin-top:14px;background:var(--yolk);color:#1d1a14;border-radius:14px;padding:14px 16px;font-size:15.5px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:2px 40px;margin-top:18px}
+.gloss div{padding:10px 0;border-bottom:1px solid var(--line)}
+.gloss div:target{background:color-mix(in srgb,var(--yolk) 30%,transparent)}
+.gloss dt{font:600 18px/1.2 Fredoka,sans-serif}
+.gloss dd{margin:3px 0 0;color:var(--soft)}
+.foot{background:#1d1a14;color:#f4efe3}
+.foot a{color:var(--yolk)}
+button.reset{font:inherit;font-size:14px;background:none;border:1px solid currentColor;color:inherit;border-radius:10px;padding:10px 14px;cursor:pointer;margin-top:12px;min-height:44px}
+@media(max-width:760px){.mod{grid-template-columns:minmax(0,1fr)}.side{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}.side .n{font-size:44px}}
+@media(max-width:600px){.carton{grid-template-columns:repeat(3,minmax(0,1fr))}.cup small{display:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>Hatch your own AI</h1>
+        <p class="lede">A free, six-part course from "I know next to nothing" to your own AI running on your Mac for small things, by summer. About 2 to 3 hours a week. Tick tasks as you go and the eggs crack.</p>
+      </div>
+      <div class="meter" aria-live="polite">
+        <b id="pct">0%</b><span id="cnt">0 of 0 tasks</span>
+        <div class="bar"><i id="fill" style="width:0"></i></div>
+      </div>
+    </div>
+    <nav class="carton" id="carton" aria-label="Modules"></nav>
+  </div>
+</header>
+
+<section class="band honest">
+  <div class="wrap two">
+    <div><h2>Is there one best free course?</h2><p>Not for this goal. The great free stuff is either about how AI works (videos) or written for programmers (code-heavy courses). Nothing joins the two for someone who wants their own assistant. So this course picks the best free pieces in the right order and adds hands-on steps on your own Mac, ending with YOLK.</p></div>
+    <div><h2>What "your own AI" will really be</h2><p>A free model running on your Mac handles the small stuff: rewriting, summaries, quick questions, sorting notes, nothing sent to anyone. It is noticeably less smart than ChatGPT, so hard questions get handed up to a big model. Knowing where that line sits is most of what the group-chat people actually know.</p></div>
+  </div>
+</section>
+
+<main class="band"><div class="wrap mods" id="mods"></div></main>
+
+<section class="band honest" id="words">
+  <div class="wrap">
+    <h2>Group-chat cheat sheet</h2>
+    <p class="why" style="max-width:68ch;margin-top:10px">Every word the course teaches, in one line each. Tap a word in any module to jump here.</p>
+    <dl class="gloss" id="gloss"></dl>
+  </div>
+</section>
+
+<footer class="band foot">
+  <div class="wrap two">
+    <div><h2>Where Claude comes in</h2><p>Use Claude as your tutor the whole way: after each video, explain it back in your own words and ask what you got wrong. For modules 5 and 6, Claude does the coding with you in your 80Eggs folder, same as always.</p></div>
+    <div><h2>Cost</h2><p>Everything here is free. Ticks are saved in this browser only.</p><button class="reset" id="reset" type="button">Clear all ticks</button></div>
+  </div>
+</footer>
+
+<script>
+{
+const MODS=[
+ {name:"What an AI is",when:"December",hrs:"About 3 hours",why:"Chatbots are next-word guessers trained on a huge pile of text. Once that clicks, everything else in AI talk makes sense.",
+  tasks:[
+   ["watch","3Blue1Brown: Large Language Models explained briefly","8 minutes. The best short picture of what's going on inside.","https://www.3blue1brown.com/topics/neural-networks"],
+   ["watch","3Blue1Brown: neural networks, chapters 1 to 3","About an hour. Lovely animations of what \"weights\" and \"training\" actually mean. Skip the maths you don't follow.","https://www.3blue1brown.com/topics/neural-networks"],
+   ["watch","Andrej Karpathy: Intro to Large Language Models","1 hour, a talk for normal people by one of the people who built this stuff.","https://www.youtube.com/results?search_query=karpathy+intro+to+large+language+models"],
+   ["do","Explain it back","Tell Claude, in your own words, how a chatbot decides what to say next. Ask it what you got wrong."]],
+  words:["token","parameters","training","inference","hallucination"]},
+ {name:"How chatbots become assistants",when:"January",hrs:"About 5 hours",why:"A raw model just continues text. Extra training turns it into something that answers you politely. This is where ChatGPT, Claude and the free models differ.",
+  tasks:[
+   ["watch","Andrej Karpathy: Deep Dive into LLMs like ChatGPT","3.5 hours, so watch it in 30-minute pieces over a few weeks. The single best free explanation there is.","https://www.youtube.com/results?search_query=karpathy+deep+dive+into+llms+like+chatgpt"],
+   ["opt","Elements of AI, part 1","A free online course from the University of Helsinki. The bigger picture beyond chatbots, no code.","https://www.elementsofai.com"],
+   ["do","Catch three mistakes","Find three times ChatGPT was confidently wrong with you. For each, say why: made it up, out of date, or never had the facts."]],
+  words:["pretraining","fine-tuning","system prompt","context window","knowledge cutoff"]},
+ {name:"Talking to models well",when:"February",hrs:"About 4 hours",why:"Small free models need clear instructions far more than ChatGPT does. Good prompting is the skill that makes a local AI usable.",
+  tasks:[
+   ["read","Anthropic Academy: AI Fluency","Free short course from the company that makes Claude, for non-programmers.","https://anthropic.skilljar.com"],
+   ["read","Anthropic's prompt engineering tutorial","Read the lessons on GitHub. You don't need to run anything.","https://github.com/anthropics/prompt-eng-interactive-tutorial"],
+   ["do","Improve YOLK's instructions","Open YOLK's personality instructions with Claude and rewrite one part using what you learned. Ask her the same thing before and after."]],
+  words:["prompt","few-shot","temperature","structured output"]},
+ {name:"Run an AI on your own Mac",when:"March",hrs:"About 5 hours",why:"This is the moment it becomes yours: a model that runs with the Wi-Fi off, costs nothing, and sends nothing anywhere.",
+  tasks:[
+   ["do","Install LM Studio","A free app with buttons: search for models, download, chat. It tells you if a model will fit on your Mac.","https://lmstudio.ai"],
+   ["read","Learn to read a model card","Browse Hugging Face, the free library of AI models. Look for size (like 8B), the licence, and what it's good at.","https://huggingface.co/models"],
+   ["do","The three-size test","Download one small (about 3B), one medium (about 8B) and one large (about 14B) model. Give each the same 5 everyday jobs you'd give ChatGPT. Score them and note how fast they type."],
+   ["do","Install Ollama","The same idea without the app, so other programs (like YOLK) can talk to the model. Claude can set it up with you.","https://ollama.com"]],
+  mac:"Your Mac: Apple M4 with 16 GB of memory and plenty of free disk. Rule of thumb: a model needs a bit over half a gigabyte of memory per billion parameters (the \"B\"), so models up to about 14B run well. 7B to 9B is the sweet spot for speed.",
+  words:["open weights","quantization","tokens per second","local model"]},
+ {name:"Memory, files and tools",when:"April",hrs:"About 5 hours",why:"On its own a model knows nothing about you and can't do anything. Memory and tools are what turn a chatbot into an assistant.",
+  tasks:[
+   ["read","Hugging Face Agents Course, unit 1","Free. Read the explanations; skip the code on your first pass.","https://huggingface.co/learn/agents-course"],
+   ["read","What MCP is","The plug standard that lets AIs use apps and files. Read the short introduction.","https://modelcontextprotocol.io"],
+   ["do","Tour YOLK's memory with Claude","Ask Claude to walk you through how YOLK remembers things and uses tools today. You already own a working example."],
+   ["do","Give a local model one tool","With Claude, let your local model read one thing of yours, like your quest log, and answer questions about it."]],
+  words:["RAG","embeddings","tool use","agent","MCP"]},
+ {name:"Hatch your own operating AI",when:"May to June",hrs:"Your own pace",why:"Put it together: a free local brain for small jobs, with the hard ones handed up to a big model. Then live with it and cancel ChatGPT.",
+  tasks:[
+   ["do","List your ChatGPT jobs","Write down 10 small things you use ChatGPT for. Sort them into \"a local model can do this\" and \"needs a big one\", using your test from module 4."],
+   ["do","Give YOLK a local brain","With Claude, have YOLK answer small things with your Ollama model, and pass hard ones to Claude."],
+   ["do","Two weeks without ChatGPT","Use only your own setup. Keep a note of every time it falls short, then fix the top three with Claude."],
+   ["do","Cancel ChatGPT","One more bill gone."]],
+  words:["router","evals","latency"]}
+];
+const GLOSS={
+ token:"A chunk of text, about three-quarters of a word. Models read and write in tokens, and they're how usage is priced.",
+ parameters:"The numbers inside a model, set during training. \"8B\" means 8 billion of them. More usually means smarter but bigger and slower.",
+ training:"Showing a model mountains of text so it slowly adjusts its parameters to predict the next token better.",
+ inference:"Using a finished model to get answers. What happens every time you chat.",
+ hallucination:"When a model states something false with confidence, because it's guessing plausible words, not looking things up.",
+ pretraining:"The first, huge training stage on internet text. Gives knowledge, but the result just continues text.",
+ "fine-tuning":"Extra training on examples of good conversations that turns a text-continuer into a helpful assistant.",
+ "system prompt":"Hidden instructions given before your chat that set the assistant's personality and rules. YOLK has one.",
+ "context window":"How much text a model can see at once: your chat, files and instructions. Past it, things get forgotten.",
+ "knowledge cutoff":"The date its training text ends. It doesn't know about anything after, unless you tell it.",
+ prompt:"What you send the model. Clear, specific prompts with examples get far better answers.",
+ "few-shot":"Putting a few examples of what you want in the prompt. Small models especially love this.",
+ temperature:"A randomness dial. Low gives steady, predictable answers; high gives more creative, wilder ones.",
+ "structured output":"Asking for answers in a fixed format (like a list with set fields) so a program can use them.",
+ "open weights":"A model whose parameters are free to download and run yourself, like Llama, Qwen, Gemma or Mistral.",
+ quantization:"Shrinking a model by storing its numbers with less precision. \"Q4\" models are about a quarter the size and nearly as good.",
+ "tokens per second":"How fast a model types. Around 20 or more feels comfortable to read along with.",
+ "local model":"An AI running on your own computer instead of a company's servers. Private and free, but smaller.",
+ RAG:"Retrieval: finding the relevant bits of your own notes or files and pasting them into the prompt so the model can use them.",
+ embeddings:"Turning text into lists of numbers so a computer can find passages with similar meaning, not just the same words.",
+ "tool use":"Letting a model ask a program to do something (check the weather, read a file) and use the result.",
+ agent:"A model that works in a loop: decides a step, uses a tool, looks at the result, repeats until done. Claude Code is one.",
+ MCP:"Model Context Protocol, a shared plug standard so any AI can connect to apps, files and services.",
+ router:"The part that decides which model gets a question: small and free for easy ones, big for hard ones.",
+ evals:"A fixed set of test questions you rerun to check whether a change made your AI better or worse.",
+ latency:"How long you wait before the answer starts. Local models often start faster than cloud ones."
+};
+const KEY="hatch_ai_ticks";
+let ticks={};
+try{ticks=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){ticks={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ticks))}catch(e){}};
+const slug=w=>"w-"+w.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+const KIND={watch:"Watch",read:"Read",do:"Do",opt:"Optional"};
+const crack=["","M30 70 l10 -6 l8 8 l10 -7","M30 70 l10 -6 l8 8 l10 -7 l9 7 l10 -6 l10 5","M28 70 l10 -6 l8 8 l10 -7 l9 7 l10 -6 l12 5 M52 74 l-4 12 l6 8"];
+function eggSVG(i,p){
+ const hatched=p>=1,stage=hatched?3:p>=.67?3:p>=.34?2:p>0?1:0;
+ const shell="#fbf8f1",shade="#e7dfcc";
+ let s=`<svg viewBox="0 0 120 144" aria-hidden="true"><ellipse cx="60" cy="134" rx="34" ry="6" fill="rgba(0,0,0,.18)"/><g class="egg" id="egg${i}">`;
+ if(hatched){
+  s+=`<path d="M22 86 Q24 132 60 132 Q96 132 98 86 l-9 8 l-8 -9 l-9 9 l-8 -9 l-8 9 l-8 -9 l-9 9 l-8 -9 z" fill="${shell}"/><path d="M60 132 Q96 132 98 86 l-9 8 l-8 -9 Q88 124 60 132z" fill="${shade}"/>`+
+   `<circle cx="60" cy="70" r="26" fill="#ffc21a"/><circle cx="51" cy="66" r="3.4" fill="#1d1a14"/><circle cx="69" cy="66" r="3.4" fill="#1d1a14"/><path d="M55 76 l5 5 l5 -5z" fill="#e8730c"/><path d="M48 46 q6 -10 12 -2 q4 -9 10 0" fill="none" stroke="#1d1a14" stroke-width="3" stroke-linecap="round"/>`+
+   `<path d="M24 56 Q22 24 46 14 l-4 14 l10 -2z" fill="${shell}" transform="rotate(-18 40 40) translate(-8 -6)"/>`;
+ }else{
+  s+=`<path d="M60 8 C28 8 16 62 18 88 C20 116 38 132 60 132 C82 132 100 116 102 88 C104 62 92 8 60 8z" fill="${shell}"/>`+
+   `<path d="M60 132 C82 132 100 116 102 88 C104 62 92 8 60 8 C80 20 90 60 86 92 C84 116 74 128 60 132z" fill="${shade}"/>`+
+   `<ellipse cx="44" cy="44" rx="7" ry="13" fill="#fff" opacity=".8" transform="rotate(20 44 44)"/>`+
+   (stage?`<path d="${crack[stage]}" fill="none" stroke="#1d1a14" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`:"");
+ }
+ return s+`</g></svg>`;
+}
+const prog=i=>{const t=MODS[i].tasks.filter(x=>x[0]!=="opt");return t.filter((x,j)=>ticks[i+"-"+MODS[i].tasks.indexOf(x)]).length/t.length};
+function renderCarton(){
+ document.getElementById("carton").innerHTML=MODS.map((m,i)=>{const p=prog(i);return `<button class="cup" type="button" data-go="${i}" aria-label="Module ${i+1}: ${m.name}, ${Math.round(p*100)} percent done">${eggSVG(i,p)}<span>${i+1}. ${m.name}</span><small>${m.when}</small></button>`}).join("");
+ let all=0,done=0;
+ MODS.forEach((m,i)=>m.tasks.forEach((t,j)=>{if(t[0]!=="opt"){all++;if(ticks[i+"-"+j])done++}}));
+ const pc=Math.round(done/all*100);
+ document.getElementById("pct").textContent=pc+"%";
+ document.getElementById("cnt").textContent=`${done} of ${all} tasks done`+(pc===100?". Hatched!":"");
+ document.getElementById("fill").style.width=pc+"%";
+}
+document.getElementById("mods").innerHTML=MODS.map((m,i)=>`
+<article class="mod" id="m${i+1}">
+ <div class="side"><div class="n">${i+1}</div><div class="when">${m.when}</div><div class="hrs">${m.hrs}</div></div>
+ <div>
+  <h2>${m.name}</h2><p class="why">${m.why}</p>
+  <h3>Tasks</h3>
+  <ul class="tasks">${m.tasks.map((t,j)=>{const id=`t${i}-${j}`;return `<li class="${ticks[i+"-"+j]?"done":""}"><input type="checkbox" id="${id}" data-k="${i}-${j}" ${ticks[i+"-"+j]?"checked":""}><label for="${id}"><span class="kind ${t[0]}">${KIND[t[0]]}</span><span class="t">${t[1]}</span><span class="d">${t[2]}</span></label>${t[3]?`<span></span><a href="${t[3]}" target="_blank" rel="noopener">Open ${t[3].replace(/^https:\/\/(www\.)?/,"").split("/")[0]}</a>`:""}</li>`}).join("")}</ul>
+  ${m.mac?`<div class="mac">${m.mac}</div>`:""}
+  <h3>Words you'll know</h3>
+  <div class="words">${m.words.map(w=>`<a href="#${slug(w)}">${w}</a>`).join("")}</div>
+ </div>
+</article>`).join("");
+document.getElementById("gloss").innerHTML=Object.entries(GLOSS).map(([w,d])=>`<div id="${slug(w)}"><dt>${w}</dt><dd>${d}</dd></div>`).join("");
+document.getElementById("mods").addEventListener("change",e=>{
+ const k=e.target.dataset.k;if(!k)return;
+ if(e.target.checked)ticks[k]=1;else delete ticks[k];
+ e.target.closest("li").classList.toggle("done",e.target.checked);
+ save();renderCarton();
+ const g=document.getElementById("egg"+k.split("-")[0]);if(g)g.classList.add("wob");
+});
+document.getElementById("carton").addEventListener("click",e=>{
+ const b=e.target.closest("[data-go]");if(!b)return;
+ document.getElementById("m"+(+b.dataset.go+1)).scrollIntoView({behavior:"smooth"});
+});
+document.getElementById("reset").addEventListener("click",()=>{
+ const b=document.getElementById("reset");
+ if(b.dataset.sure){ticks={};save();document.querySelectorAll("ul.tasks input").forEach(c=>{c.checked=false;c.closest("li").classList.remove("done")});renderCarton();b.textContent="Clear all ticks";delete b.dataset.sure}
+ else{b.dataset.sure=1;b.textContent="Tap again to clear everything"}
+});
+renderCarton();
+}
+</script>
+</body>
+</html>

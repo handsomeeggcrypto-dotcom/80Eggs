@@ -27,6 +27,7 @@ Each project folder has its own `CLAUDE.md`. Read it before working there.
 | `shell/` | **SHELL**, the iPod Classic YOLK lives on (Rockbox + Lua) | this Mac only |
 | `nestegg/` | **Nest Egg**, practice crypto bots with fake money: Solana memecoins (with rug checks) and SOL. Runs all the time as a LaunchAgent. No wallet, can't trade | this Mac only |
 | `crystalkey/` | **Crystal Key**: a quartz crystal in a metal holder lights an LED ring and wakes the Mac. Raspberry Pi Pico clone running CircuitPython 10.3.2; `code.py` is copied onto the Pico's `CIRCUITPY` drive. Wiring is at the top of `code.py`. Lift the crystal out and, if `lock.txt` on the Pico says `on`, the Mac locks 3 s later; `~/Desktop/Crystal Lock.app` (from `Crystal Lock.applescript`) flips it | this Mac only |
+| `learn/` | **Hatch Your Own AI**, the user's free 6-part AI course (Dec 2026 to summer 2027), ending with YOLK on a local model. Ticks save in the browser. Also a private claude.ai artifact | this Mac only |
 | `homebase/` | **Home Base**, a dashboard of every project | this Mac only |
 | `moe_fights.html` | Moe Fights. **The master copy is `~/Desktop/MoeFights_beta.html`**, so edit that one and copy it here | live |
 | `director_moe.html` | Moe Fights scene studio | hidden |
@@ -64,7 +65,7 @@ Each project folder has its own `CLAUDE.md`. Read it before working there.
 
 ## Not on the website (see `.vercelignore`)
 
-`yolk/`, `shell/`, `homebase/`, `nestegg/`, `crystalkey/` and every `CLAUDE.md`. They're in the public GitHub repo but Vercel skips them. A new Mac-only project goes in `.vercelignore` too. Keep personal details (real name, town, addresses, wallet) out of code and comments, and put them in gitignored data files instead.
+`yolk/`, `shell/`, `homebase/`, `nestegg/`, `crystalkey/`, `learn/` and every `CLAUDE.md`. They're in the public GitHub repo but Vercel skips them. A new Mac-only project goes in `.vercelignore` too. Keep personal details (real name, town, addresses, wallet) out of code and comments, and put them in gitignored data files instead.
 
 ## Not in git (see `.gitignore`)
 
