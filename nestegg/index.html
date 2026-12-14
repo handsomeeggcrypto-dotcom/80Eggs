@@ -111,8 +111,8 @@
   <div class="two">
     <div class="list"><h3>Holding now</h3><div class="scroll" id="memeOpen"></div></div>
     <div class="list"><h3>Finished trades</h3><div class="scroll" id="memeClosed"></div></div>
-    <div class="list"><h3>🔍 Scout's last checks</h3><div class="scroll" id="memeChecked"></div></div>
-    <div class="list"><h3>Why Scout said no</h3><div class="scroll" id="memeReasons"></div></div>
+    <div class="list"><h3>The Scouts' last checks</h3><div class="scroll" id="memeChecked"></div></div>
+    <div class="list"><h3>Why the Scouts said no</h3><div class="scroll" id="memeReasons"></div></div>
   </div>
 
   <h2>SOL bots: live race</h2>
@@ -132,7 +132,7 @@
 </div>
 
 <script>
-const COLORS = { scout: "#5fe0d0", randy: "#ff6b5b", savings: "#a89a85", hold: "#ff8fb8", trend: "#7cb8ff", steady: "#6fdc8c", dip: "#b99cff", ladder: "#ffb81c" };
+const COLORS = { scout: "#5fe0d0", slow: "#6fdc8c", randy: "#ff6b5b", savings: "#a89a85", hold: "#ff8fb8", trend: "#7cb8ff", steady: "#6fdc8c", dip: "#b99cff", ladder: "#ffb81c" };
 const hidden = { live: new Set(), bt: new Set(), meme: new Set() };
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const coin = (sym, mint) => `<a class="coin" href="https://dexscreener.com/solana/${encodeURIComponent(mint)}" target="_blank" rel="noopener">${esc(sym)}</a>`;
@@ -217,22 +217,23 @@ function drawMeme() {
 function renderMemes(m) {
   $("memeErr").style.display = data.memesError ? "block" : "none";
   $("memeErr").textContent = data.memesError ? "Last memecoin check hit a problem (" + data.memesError + "). It tries again every 30 seconds." : "";
-  $("memeSub").innerHTML = `Two bots hunting trending Solana memecoins with a pretend $1,000 each, priced with real Jupiter quotes (real slippage). Started ${when(m.started)}. Last scan ${m.lastScan ? ago(m.lastScan) + " ago" : "…"}.`;
+  $("memeSub").innerHTML = `Round 2: two bots hunting Solana memecoins with a pretend $1,000 each, priced with real Jupiter quotes (real slippage). Round 1 went broke by chasing coins that had already pumped, trading 20-60 times a day and paying fees on tiny trades. Started ${when(m.started)}. Last scan ${m.lastScan ? ago(m.lastScan) + " ago" : "…"}.`;
   $("memeCards").innerHTML = m.bots.map(b => {
     const chg = b.value / 1000 - 1;
     return `<div class="card" style="--c:${COLORS[b.id]}"><div class="who">${b.icon} ${b.name}</div>
       <div class="big">${money(b.value)}</div><div class="chg ${cls(chg)}">${pct(chg, 2)}</div>
-      <small>${b.open.length} holding · ${b.trades} finished<br>${b.trades ? `${b.wins} won, ${b.trades - b.wins} lost · ${b.rugs} rug${b.rugs === 1 ? "" : "s"}` : "no finished trades yet"}
+      <small>${b.open.length} holding · ${b.trades} finished · ${b.buysToday}/${m.rules.maxBuysDay} buys today${b.paused ? " (done for today)" : ""}<br>${b.trades ? `${b.wins} won, ${b.trades - b.wins} lost · ${b.rugs} rug${b.rugs === 1 ? "" : "s"}` : "no finished trades yet"}
       ${b.trades ? `<br>avg win ${money(b.avgWin)} · avg loss ${money(Math.abs(b.avgLoss))}` : ""}</small>
       <small style="margin-top:8px">${b.blurb}</small></div>`;
   }).join("");
   const r = m.rules;
+  const hold = h => h < 48 ? h + " hours" : h / 24 + " days";
   $("memeRules").innerHTML = [
-    [Math.round(r.size * 100) + "% a trade", `up to ${r.maxOpen} coins at once`],
-    ["+" + Math.round(r.takeHalf * 100) + "%", "sell half, the rest can't lose"],
-    [Math.round(r.trail * 100) + "% trailing", "after that, sell if it drops this far from its best"],
-    [Math.round(r.stop * 100) + "%", "stop loss: sell, no hoping"],
-    [r.maxHours + " hours", "max hold, then sell no matter what"],
+    ["$" + r.size + " a trade", `always the same, up to ${r.maxOpen} coins at once, never less`],
+    [r.maxBuysDay + " buys a day", "at most, per bot"],
+    ["−" + Math.round(r.badDay * 100) + "% day", "down this much since midnight UTC: no more buys today"],
+    ...m.bots.map(b => [`${b.icon} +${Math.round(b.takeHalf * 100)}% / ${Math.round(b.stop * 100)}%`,
+      `${b.name}: sell half at +${Math.round(b.takeHalf * 100)}% (then ${Math.round(b.trail * 100)}% trailing), stop loss at ${Math.round(b.stop * 100)}%, sell after ${hold(b.maxHours)}`]),
     ["−40% liquidity", "someone's pulling the pool: run"],
     [`${Math.round(r.slip * 100)}% + $${r.fee.toFixed(2)}`, "extra slippage and network fee per swap"],
   ].map(([a, b]) => `<div class="rule"><b>${a}</b>${b}</div>`).join("");
@@ -243,9 +244,9 @@ function renderMemes(m) {
   const closed = m.bots.flatMap(b => b.closed.map(c => [b, c])).sort((a, c) => c[1].closedAt - a[1].closedAt);
   $("memeClosed").innerHTML = closed.length ? closed.map(([b, c]) =>
     `<div class="row"><span>${b.icon} ${coin(c.symbol, c.mint)}</span><span class="mono ${cls(c.profit)}">${c.profit >= 0 ? "+" : "−"}${money(Math.abs(c.profit))}</span>
-     <span class="why">${esc(c.why)}</span></div>`).join("") : `<div class="sub">No finished trades yet. Every trade ends within ${r.maxHours} hours.</div>`;
+     <span class="why">${esc(c.why)}</span></div>`).join("") : `<div class="sub">No finished trades yet.</div>`;
   $("memeChecked").innerHTML = m.checked.length ? m.checked.map(c =>
-    `<div class="row"><span>${coin(c.symbol, c.mint)}</span><span class="why ${c.ok ? "up" : ""}">${c.ok ? "✓ " : "✗ "}${esc(c.why)}</span></div>`).join("") : `<div class="sub">No coins checked yet.</div>`;
+    `<div class="row"><span>${(m.bots.find(b => b.id === c.bot) || {}).icon || ""} ${coin(c.symbol, c.mint)}</span><span class="why ${c.ok ? "up" : ""}">${c.ok ? "✓ " : "✗ "}${esc(c.why)}</span></div>`).join("") : `<div class="sub">No coins checked yet.</div>`;
   const top = m.reasons.length ? m.reasons[0][1] : 1;
   $("memeReasons").innerHTML = m.reasons.length ? m.reasons.map(([k, n]) =>
     `<div class="row"><span style="font-weight:400;min-width:0;flex:1">${esc(k)}</span><span class="mono">${n}</span></div><div class="bar" style="width:${n / top * 100}%"></div>`).join("") : `<div class="sub">Nothing turned down yet.</div>`;
