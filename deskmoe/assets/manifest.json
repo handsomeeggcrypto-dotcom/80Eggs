@@ -1,0 +1,401 @@
+{
+"bird": {
+"name": "BIRD",
+"size": 0.68,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"bluu": {
+"name": "BLUU",
+"size": 1.05,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"bradley": {
+"name": "BRADLEY",
+"size": 1.37,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"deet": {
+"name": "DEET",
+"size": 1.0,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"denx": {
+"name": "DENX",
+"size": 1.0,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"egg": {
+"name": "EGG",
+"size": 1.0,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"emma": {
+"name": "EMMA",
+"size": 1.0,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"hawky": {
+"name": "HAWKY",
+"size": 1.11,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"hazy": {
+"name": "HAZY",
+"size": 1.06,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"heartmoe": {
+"name": "HIROKI",
+"size": 1.16,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"isi": {
+"name": "ISI",
+"size": 1.0,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"kizuna": {
+"name": "KIZUNA",
+"size": 1.0,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"leech": {
+"name": "LEECH",
+"size": 1.0,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"mishiuz": {
+"name": "MISHIUZ",
+"size": 1.0,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"mrcat": {
+"name": "MR CAT",
+"size": 1.0,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"nug": {
+"name": "NUG",
+"size": 1.0,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"parrot": {
+"name": "PARROT",
+"size": 1.0,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"qosha": {
+"name": "CRAYONS",
+"size": 0.82,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"slothulu": {
+"name": "SLOTHULU",
+"size": 1.0,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"tash": {
+"name": "TASH",
+"size": 1.05,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+},
+"vara": {
+"name": "VARA",
+"size": 1.0,
+"frames": [
+"idle_01",
+"walk_01",
+"walk_02",
+"walk_03",
+"hit_01",
+"koed_01",
+"win_01",
+"idle_02",
+"jump_01",
+"jump_02",
+"crouch_01",
+"punch_02",
+"block_01"
+]
+}
+}

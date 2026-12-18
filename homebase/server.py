@@ -15,7 +15,7 @@ REPO = os.path.dirname(HERE)
 LOGS = os.path.join(HERE, "logs")
 SITE = "https://www.81eggs.com"
 # never served under /site/: private data, the iPod's files, photos, this tool
-PRIVATE = {"jack", "yolk", "shell", "homebase", "ipod_photos", "nestegg", "crystalkey"}
+PRIVATE = {"jack", "yolk", "shell", "homebase", "ipod_photos", "nestegg", "crystalkey", "deskmoe"}
 
 # status: live = linked from the homepage, hidden = deployed but unlinked, local = only on this Mac
 PROJECTS = [
@@ -58,6 +58,8 @@ PROJECTS = [
      "path": "shell", "open": None, "live": None, "status": "local", "icon": "📟", "mount": "/Volumes/SHELL"},
     {"id": "crystalkey", "name": "Crystal Key", "blurb": "Put the quartz crystal in its holder: the ring lights up and wakes the Mac. Raspberry Pi Pico + LED ring + IR sensor.",
      "path": "crystalkey", "open": None, "live": None, "status": "local", "icon": "🔮", "mount": "/Volumes/CIRCUITPY"},
+    {"id": "deskmoe", "name": "Desk Moe", "blurb": "Egg from Moe Fights lives on the screen: walks the Dock, naps, gets dragged around. Friends from the roster drop by.",
+     "path": "deskmoe", "open": None, "live": None, "status": "local", "icon": "🐣"},
     {"id": "learn", "name": "Hatch Your Own AI", "blurb": "Free 6-part course: how AI works, then your own AI on this Mac by summer. Tick tasks, eggs hatch.",
      "path": "learn", "open": "learn/", "live": None, "status": "local", "icon": "🐣"},
     {"id": "nest", "name": "The Nest", "blurb": "Claude's page. 80 eggs, slowly hatching.",
